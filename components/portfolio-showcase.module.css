@@ -1,0 +1,368 @@
+.grid {
+  display: grid;
+  gap: 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: 1.55fr 1fr;
+    grid-template-rows: auto auto auto;
+  }
+
+  .card:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .card:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .card:nth-child(3) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .card:nth-child(4) {
+    grid-column: 1 / span 2;
+    grid-row: 3;
+  }
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+  position: relative;
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.45s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover {
+    border-color: rgba(61, 255, 168, 0.22);
+    box-shadow:
+      0 12px 40px -18px rgba(0, 0, 0, 0.65),
+      0 0 32px -8px rgba(61, 255, 168, 0.18);
+    transform: translateY(-2px);
+  }
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(61, 255, 168, 0.08) 0%,
+    rgba(255, 255, 255, 0.05) 28%,
+    transparent 52%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover::before {
+    opacity: 1;
+  }
+}
+
+.thumb {
+  overflow: hidden;
+  position: relative;
+}
+
+.thumbMockup {
+  background: linear-gradient(
+    180deg,
+    rgba(12, 18, 16, 0.95) 0%,
+    rgba(0, 0, 0, 1) 100%
+  );
+}
+
+.thumbImg {
+  object-fit: cover;
+  filter: brightness(0.62) saturate(1.05);
+  transition:
+    filter 0.6s ease,
+    transform 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.thumbImgFill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.thumbImgMockup {
+  object-fit: contain;
+  object-position: center center;
+  filter: none;
+  padding: 0.25rem;
+}
+
+@media (min-width: 768px) {
+  .card:nth-child(1) .thumb {
+    height: 220px;
+  }
+
+  .card:nth-child(2) .thumb {
+    height: 260px;
+  }
+
+  .card:nth-child(3) .thumb {
+    height: 180px;
+  }
+
+  .card:nth-child(4) .thumb {
+    height: 180px;
+  }
+}
+
+@media (max-width: 767px) {
+  .thumb {
+    height: 200px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover .thumbImg {
+    filter: brightness(0.82) saturate(1.08);
+    transform: scale(1.04);
+  }
+
+  .card:hover .thumbImgMockup {
+    filter: brightness(1) saturate(1.08);
+    transform: scale(1.02);
+  }
+}
+
+.badge {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 0.5625rem;
+  font-weight: 600;
+  color: rgba(228, 228, 231, 0.95);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.55rem;
+  z-index: 2;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.88) 0%,
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  display: flex;
+  align-items: flex-end;
+  padding: 1rem;
+  z-index: 3;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover .overlay {
+    opacity: 1;
+  }
+}
+
+.cta {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(250, 250, 250, 0.95);
+  letter-spacing: 0.04em;
+  transform: translateY(8px);
+  transition: transform 0.4s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover .cta {
+    transform: translateY(0);
+  }
+}
+
+.info {
+  padding: 1.1rem 1.15rem;
+  position: relative;
+  z-index: 2;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.service {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: rgb(161 161 170);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.yr {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: rgb(113 113 122);
+}
+
+.name {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.2rem;
+  color: rgb(250 250 250);
+}
+
+.desc {
+  font-size: 0.78rem;
+  color: rgb(161 161 170);
+  line-height: 1.55;
+  margin-bottom: 0.75rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: rgb(161 161 170);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  letter-spacing: 0.02em;
+  transition:
+    border-color 0.3s ease,
+    color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover .tag {
+    border-color: rgba(255, 255, 255, 0.16);
+    color: rgb(212 212 216);
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+}
+
+.cardAction {
+  margin-top: 0.65rem;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.5rem 0.85rem;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgb(228 228 231);
+  letter-spacing: 0.02em;
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover .cardAction {
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.09);
+    color: rgb(250 250 250);
+  }
+}
+
+/* Card 4 — largura total, thumb + info lado a lado */
+@media (min-width: 768px) {
+  .cardWide {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+  }
+
+  .cardWide .thumb {
+    height: 100%;
+    min-height: 220px;
+  }
+
+  .cardWide .info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.5rem 1.6rem;
+  }
+}
+
+.statRow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.statN {
+  font-size: 1.65rem;
+  font-style: italic;
+  font-weight: 500;
+  color: rgb(244 244 245);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.statL {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: rgb(113 113 122);
+  letter-spacing: 0.04em;
+}
+
+.radialDecor {
+  pointer-events: none;
+  position: absolute;
+  width: min(520px, 85vw);
+  height: min(520px, 85vw);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.04) 0%,
+    transparent 68%
+  );
+  top: -140px;
+  right: -80px;
+  z-index: 0;
+}

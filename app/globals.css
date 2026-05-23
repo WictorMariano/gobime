@@ -1,0 +1,468 @@
+@import "tailwindcss";
+
+:root {
+  --background: #000000;
+  --foreground: #fafafa;
+  /* Marca — verde metálico + azul (hero e acentos) */
+  --gobime-metal-green: #5a9b8c;
+  --gobime-metal-green-mid: #6ec4b0;
+  --gobime-metal-green-light: #9fe0d2;
+  --gobime-accent-blue: #3b8ed9;
+  --gobime-accent-blue-light: #7ec4ff;
+  --gobime-accent-cyan: #2dd4bf;
+  --gobime-glow-green: rgba(110, 196, 176, 0.28);
+  --gobime-glow-blue: rgba(59, 142, 217, 0.24);
+  /* Neon verde — destaque e iluminação */
+  --gobime-neon: #3dffa8;
+  --gobime-neon-soft: #b8ffe0;
+  --gobime-neon-glow: rgba(61, 255, 168, 0.38);
+  --gobime-neon-glow-soft: rgba(110, 196, 176, 0.22);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@keyframes shine-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes hero-icon-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-float-icon {
+    animation: hero-icon-float 3.2s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-float-icon {
+    animation: none;
+  }
+}
+
+/* Niche chips — gradient border glow (services section) */
+@keyframes niche-chip-orb-drift {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -54%) scale(1.07);
+  }
+}
+
+@keyframes niche-chip-sweep-x {
+  0% {
+    transform: translateY(-50%) translateX(-35%);
+  }
+  100% {
+    transform: translateY(-50%) translateX(320%);
+  }
+}
+
+@keyframes niche-chip-star-idle {
+  0%,
+  100% {
+    transform: rotate(-6deg) scale(1);
+  }
+  50% {
+    transform: rotate(6deg) scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .niche-chip-orb {
+    animation: niche-chip-orb-drift 12s ease-in-out infinite alternate;
+  }
+
+  .niche-chip-sweep {
+    animation: niche-chip-sweep-x 10s ease-in-out infinite alternate;
+  }
+
+  .niche-chip-star-path {
+    animation: niche-chip-star-idle 14s cubic-bezier(0.68, -0.55, 0.27, 1.55)
+      infinite alternate;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .niche-chip-orb,
+  .niche-chip-sweep,
+  .niche-chip-star-path {
+    animation: none;
+  }
+}
+
+/* Parágrafo do funil (acima da imagem): gradiente alinhado à hero + textura sutil */
+.gobime-text-glow {
+  filter: drop-shadow(0 0 18px var(--gobime-neon-glow-soft))
+    drop-shadow(0 1px 1px rgba(0, 0, 0, 0.75));
+}
+
+.funnel-intro-text {
+  background-image:
+    linear-gradient(
+      118deg,
+      #f8fafc 0%,
+      var(--gobime-neon-soft) 22%,
+      #5eead4 45%,
+      var(--gobime-neon) 68%,
+      #6ec4b0 88%,
+      #d1fae5 100%
+    ),
+    repeating-linear-gradient(
+      -22deg,
+      rgba(255, 255, 255, 0.07) 0px,
+      rgba(255, 255, 255, 0.07) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  background-size: 180% 180%, 100% 100%;
+  background-position: 40% 50%, center;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 28px var(--gobime-neon-glow-soft));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .funnel-intro-text {
+    animation: funnel-intro-shimmer 11s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes funnel-intro-shimmer {
+  0% {
+    background-position: 35% 45%, center;
+  }
+  100% {
+    background-position: 65% 55%, center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .funnel-intro-text {
+    animation: none;
+    background-position: center, center;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* 3D benefit cards — soft mesh (no hatch/grid); light drifts slightly on hover */
+.benefit-card-surface {
+  background-color: #060606;
+  background-image:
+    radial-gradient(
+      ellipse 95% 65% at 12% -5%,
+      rgba(255, 255, 255, 0.09),
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse 75% 55% at 102% 108%,
+      rgba(56, 189, 248, 0.06),
+      transparent 52%
+    ),
+    radial-gradient(
+      ellipse 55% 45% at 48% 52%,
+      rgba(45, 130, 110, 0.07),
+      transparent 62%
+    );
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 100% 100%, 120% 120%;
+  background-position: 0% 0%, 100% 100%, 50% 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .benefit-card-surface {
+    transition: background-position 0.65s ease-out;
+  }
+
+  .group:hover .benefit-card-surface {
+    background-position: 3% -4%, 97% 103%, 47% 53%;
+  }
+}
+
+/* Footer — card de redes (Instagram, X, Discord + camada decorativa) */
+.fsc-bg {
+  background-color: #0a0a0a;
+  background-image: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.05) 42%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+
+.fsc-logo {
+  transform: translate(50%, 50%);
+}
+
+.fsc-box {
+  transform-origin: bottom left;
+  border-top: 2px solid rgba(255, 255, 255, 0.92);
+  border-right: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 10% 13% 42% 0% / 10% 12% 75% 0%;
+  box-shadow: rgba(0, 0, 0, 0.4) -7px 7px 26px 0px;
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+}
+
+.fsc-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.5s ease-in-out;
+}
+
+.fsc-svg {
+  fill: rgba(255, 255, 255, 0.78);
+  transition:
+    fill 0.5s ease-in-out,
+    filter 0.5s ease-in-out;
+}
+
+.fsc-box:hover::before {
+  opacity: 1;
+}
+
+.fsc-box:hover .fsc-svg {
+  fill: #ffffff;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9));
+}
+
+.fsc-box1 {
+  width: 70%;
+  height: 70%;
+  bottom: -70%;
+  left: -70%;
+}
+
+.fsc-box1::before {
+  background: radial-gradient(
+    circle at 30% 107%,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(180, 180, 200, 0.22) 55%,
+    rgba(60, 60, 70, 0.2) 100%
+  );
+}
+
+.fsc-box2 {
+  width: 50%;
+  height: 50%;
+  bottom: -50%;
+  left: -50%;
+  transition-delay: 0.2s;
+}
+
+.fsc-box2::before {
+  background: radial-gradient(
+    circle at 30% 107%,
+    rgba(220, 235, 255, 0.4) 0%,
+    rgba(120, 140, 180, 0.25) 90%
+  );
+}
+
+.fsc-box3 {
+  width: 30%;
+  height: 30%;
+  bottom: -30%;
+  left: -30%;
+  transition-delay: 0.4s;
+}
+
+.fsc-box3::before {
+  background: radial-gradient(
+    circle at 30% 107%,
+    rgba(230, 225, 255, 0.38) 0%,
+    rgba(140, 130, 190, 0.22) 90%
+  );
+}
+
+.fsc-box4 {
+  width: 10%;
+  height: 10%;
+  bottom: -10%;
+  left: -10%;
+  transition-delay: 0.6s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fsc-root:hover .fsc-box1,
+  .fsc-root:hover .fsc-box2,
+  .fsc-root:hover .fsc-box3,
+  .fsc-root:hover .fsc-box4 {
+    bottom: -1px;
+    left: -1px;
+  }
+
+  .fsc-root:hover .fsc-logo {
+    transform: translate(70px, -52px);
+    letter-spacing: 0;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .fsc-root:not(.fsc-root--static) .fsc-box1,
+  .fsc-root:not(.fsc-root--static) .fsc-box2,
+  .fsc-root:not(.fsc-root--static) .fsc-box3,
+  .fsc-root:not(.fsc-root--static) .fsc-box4 {
+    bottom: -1px;
+    left: -1px;
+  }
+
+  .fsc-root:not(.fsc-root--static) .fsc-logo {
+    transform: translate(70px, -52px);
+    letter-spacing: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fsc-root .fsc-box1,
+  .fsc-root .fsc-box2,
+  .fsc-root .fsc-box3,
+  .fsc-root .fsc-box4 {
+    bottom: -1px;
+    left: -1px;
+  }
+
+  .fsc-root .fsc-logo {
+    transform: translate(70px, -52px);
+    letter-spacing: 0;
+  }
+}
+
+.fsc-root--static .fsc-box1,
+.fsc-root--static .fsc-box2,
+.fsc-root--static .fsc-box3,
+.fsc-root--static .fsc-box4 {
+  bottom: -1px;
+  left: -1px;
+}
+
+.fsc-root--static .fsc-logo {
+  transform: translate(70px, -52px);
+  letter-spacing: 0;
+}
+
+/* Depoimentos — marquee infinito */
+@keyframes testimonial-marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.testimonial-marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .testimonial-marquee-track--animate {
+    animation: testimonial-marquee-scroll 42s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-marquee-track--animate {
+    animation: none;
+  }
+}
+
+/* Verde metálico — faixa "Começar agora" (serviços) e acentos */
+.metallic-green-cta-strip {
+  position: relative;
+  isolation: isolate;
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: #f0fdf4;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.85),
+    0 0 1px rgba(0, 0, 0, 0.9);
+  background: linear-gradient(
+    168deg,
+    #00663d 0%,
+    #004d2c 38%,
+    #002614 72%,
+    #001a0d 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-top-color: rgba(255, 255, 255, 0.42);
+  border-left-color: rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -22px 32px rgba(0, 0, 0, 0.55),
+    0 8px 24px rgba(0, 20, 12, 0.75);
+  transition:
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+a:hover .metallic-green-cta-strip,
+.metallic-green-cta-strip:hover {
+  border-color: rgba(61, 255, 168, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -22px 32px rgba(0, 0, 0, 0.55),
+    0 8px 24px rgba(0, 20, 12, 0.75),
+    0 0 28px var(--gobime-neon-glow-soft);
+}
+
+.metallic-green-cta-strip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+  background: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.12) 18%,
+    transparent 42%
+  );
+}
+
+.metallic-green-cta-strip > * {
+  position: relative;
+  z-index: 1;
+}

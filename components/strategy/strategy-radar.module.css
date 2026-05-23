@@ -1,0 +1,20 @@
+@keyframes strategy-radar-spin {
+  from {
+    transform: rotate(20deg);
+  }
+  to {
+    transform: rotate(380deg);
+  }
+}
+
+.sweep {
+  transform-origin: left center;
+  animation: strategy-radar-spin 10s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep {
+    animation: none;
+    opacity: 0.35;
+  }
+}

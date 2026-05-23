@@ -1,0 +1,595 @@
+/* Inspired by button-mastery / stackblitz reference — tuned for services CTA */
+
+@keyframes smctaTurbulentSwap {
+  0% {
+    filter: url(#gobime-cta-turb-0);
+  }
+  25% {
+    filter: url(#gobime-cta-turb-1);
+  }
+  50% {
+    filter: url(#gobime-cta-turb-2);
+  }
+  75% {
+    filter: url(#gobime-cta-turb-3);
+  }
+  100% {
+    filter: url(#gobime-cta-turb-0);
+  }
+}
+
+@keyframes smctaWaveText {
+  0% {
+    transform: translateX(-5px) rotate(8deg);
+    opacity: 0.7;
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(3px) translateX(2px) rotate(0);
+  }
+  100% {
+    transform: translateX(-5px) rotate(8deg);
+    opacity: 0.7;
+  }
+}
+
+@keyframes smctaParticleMove {
+  0% {
+    transform: translateX(var(--d, 4em)) rotate(-45deg) skew(0deg, 0deg)
+      scale(var(--f, 1));
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotate(-45deg) skew(45deg, 45deg) scale(var(--f, 1));
+  }
+}
+
+@keyframes smctaRainbowBg {
+  from {
+    background-position:
+      50% 50%,
+      50% 50%;
+  }
+  to {
+    background-position:
+      350% 50%,
+      350% 50%;
+  }
+}
+
+@keyframes smctaSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes smctaWave {
+  0% {
+    transform: translate(-50%, -75%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -75%) rotate(360deg);
+  }
+}
+
+@keyframes smctaSplashFeedback2 {
+  to {
+    stroke-dasharray: 10 110;
+    stroke-dashoffset: 80;
+    opacity: 0;
+  }
+}
+
+.area {
+  --smcta-radius: 50px;
+  perspective: 40px;
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+  display: inline-block;
+  border-radius: var(--smcta-radius);
+  box-sizing: border-box;
+  width: 290px;
+  max-width: 100%;
+}
+
+.area:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.55);
+  outline-offset: 4px;
+}
+
+/* Hero / textos curtos: sem wave por caractere, sombras mais leves, botão menor */
+.areaCompact {
+  width: 210px;
+  max-width: min(100%, 240px);
+}
+
+.areaCompact .button {
+  height: 54px;
+  font-size: 17px;
+}
+
+.areaCompact .text {
+  font-size: 16px;
+  padding: 0 0.45rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.areaCompact .state1 {
+  position: relative;
+  inset: auto;
+  left: auto;
+  top: auto;
+  letter-spacing: -0.04em;
+  padding: 0;
+}
+
+.areaCompact .charInner,
+.areaCompact.area:hover .charInner {
+  animation: none !important;
+}
+
+/* Hero (compact): mantém liquid/electric/splash como na secção serviços — só reduz tamanho e onda por letra */
+.areaCompact {
+  --smcta-radius: 40px;
+}
+
+.areaCompact .splash {
+  width: min(100%, 200px);
+}
+
+.areaCompact .text {
+  z-index: 12;
+  background: linear-gradient(
+    180deg,
+    rgba(12, 12, 14, 0.97) 0%,
+    rgba(6, 6, 8, 0.98) 100%
+  );
+}
+
+@media (max-width: 768px) {
+  .areaCompact {
+    width: min(100%, 210px);
+  }
+}
+
+.areaButton {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.splash {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  z-index: 9;
+  width: min(100%, 240px);
+  height: auto;
+  transform: translate(-50%, -50%);
+  animation: smctaSplashFeedback2 0.7s cubic-bezier(0.18, 0.94, 1, 1) forwards;
+  color: rgb(154 77 241);
+  pointer-events: none;
+  stroke-width: 2px;
+  stroke-dasharray: 0 173;
+  stroke-dashoffset: 174;
+  filter: blur(1px);
+}
+
+.button {
+  outline: none;
+  cursor: pointer;
+  border: 0;
+  font-size: 26px;
+  border-radius: var(--smcta-radius);
+  position: relative;
+  width: 100%;
+  height: 80px;
+  display: block;
+  box-sizing: border-box;
+  pointer-events: auto;
+  isolation: isolate;
+  transition:
+    background-color 0.5s linear,
+    box-shadow 0.5s ease,
+    transform 0.5s ease;
+  box-shadow:
+    0 -10px 30px rgba(57, 20, 115, 0.3),
+    0 20px 30px rgba(57, 20, 115, 0.4),
+    inset 0 0 2px 0 black;
+  background: linear-gradient(to bottom, #000000 80%, #f2f2f2 100%);
+}
+
+.wrap {
+  border-radius: calc(var(--smcta-radius) * 0.85);
+  height: 100%;
+  transform: translate(0px, -4px);
+  background: linear-gradient(
+    to bottom,
+    #d0d0d05e 0%,
+    #ffffff 50%,
+    #000000 100%
+  );
+  position: relative;
+  transition: all 0.5s ease;
+  /* Composita camadas (blend/liquid) sobre o próprio pill, não sobre o vídeo da hero */
+  isolation: isolate;
+}
+
+.particles {
+  --m: 1;
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  transition: opacity 0.5s ease;
+  opacity: 0;
+}
+
+.particle {
+  --f: 1;
+  display: grid;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  rotate: var(--a);
+  filter: blur(2px);
+}
+
+.particle::before {
+  content: "";
+  grid-area: 1/1;
+  width: 15px;
+  height: 3px;
+  transform-origin: 0 0;
+  mix-blend-mode: overlay;
+  background: rgb(154, 77, 241);
+  animation: smctaParticleMove calc(var(--m) * 0.5s) linear
+    calc(var(--m) * var(--t, 0) * 1.2s) infinite;
+  opacity: 0;
+  transform: translateX(0) rotate(-45deg) skew(45deg, 45deg) scale(var(--f));
+}
+
+.electric {
+  border-radius: var(--smcta-radius);
+  border: 2px solid white;
+  filter: url(#gobime-cta-turb-0);
+  animation: smctaTurbulentSwap 1.5s infinite;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  top: -8px;
+  left: -8px;
+  opacity: 0;
+  transition: all 0.6s ease;
+  z-index: 10;
+  mix-blend-mode: overlay;
+  transform: scale(1.1);
+}
+
+.glass {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: var(--smcta-radius);
+  transition: all 0.5s ease;
+}
+
+.glass::before,
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.5s ease;
+}
+
+.glass::before {
+  transform: skewX(70deg) rotate(347deg) translate(-45px, -54px);
+}
+
+.glass::after {
+  transform: skewX(65deg) rotate(347deg) translate(115px, -14px);
+}
+
+.area:hover .glass {
+  transform: translateX(-10px);
+}
+
+.area:hover .glass::before {
+  transform: skewX(70deg) rotate(347deg) translate(-30px, -56px);
+}
+
+.area:hover .glass::after {
+  transform: skewX(65deg) rotate(347deg) translate(85px, -14px);
+}
+
+.reflex {
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.reflex::before {
+  content: "";
+  position: absolute;
+  width: 350px;
+  background: linear-gradient(
+    to right,
+    rgba(244, 221, 255, 0.1) 10%,
+    rgba(244, 221, 255, 0.5) 60%,
+    rgba(244, 221, 255, 0.3) 60%,
+    rgba(244, 221, 255, 0.1) 90%
+  );
+  top: -40%;
+  bottom: -40%;
+  left: -140%;
+  opacity: 1;
+  transition: all 0.6s cubic-bezier(0.5, 0, 0.3, 1);
+  transform: translate(250%, 0) skew(30deg);
+}
+
+.area:hover .reflex::before {
+  transform: translateX(0) skew(-30deg);
+  opacity: 0.7;
+}
+
+.outline {
+  position: absolute;
+  overflow: hidden;
+  outline: none;
+  border-radius: inherit;
+  transition: all 0.4s ease;
+  inset: -2px;
+  bottom: -4px;
+  filter: blur(1px);
+  opacity: 0;
+}
+
+.area:hover .outline {
+  opacity: 1;
+}
+
+.outline::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  width: 120px;
+  height: 300px;
+  margin: auto;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    white 50%,
+    transparent 100%
+  );
+  animation: smctaSpin 4s linear infinite;
+}
+
+.rainbow {
+  width: 100%;
+  height: 130px;
+  position: absolute;
+  z-index: 9;
+  top: 50%;
+  left: 0;
+  right: 0;
+  --stripes: repeating-linear-gradient(
+    100deg,
+    #fff 0%,
+    #fff 7%,
+    transparent 10%,
+    transparent 12%,
+    #fff 16%
+  );
+  --rainbow: repeating-linear-gradient(
+    100deg,
+    #60a5fa 10%,
+    #f9799c 15%,
+    #60a5fa 20%,
+    #5eeabd 25%,
+    #60a5fa 30%
+  );
+  background-image: var(--stripes), var(--rainbow);
+  background-size: 300%, 200%;
+  background-position:
+    50% 50%,
+    50% 50%;
+  filter: invert(100%);
+  mix-blend-mode: overlay;
+  mask-image: radial-gradient(ellipse at 50%, black 40%, transparent 70%);
+}
+
+.rainbow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--stripes), var(--rainbow);
+  background-size: 200%, 100%;
+  animation: smctaRainbowBg 60s linear infinite;
+  mix-blend-mode: difference;
+}
+
+.bg {
+  z-index: 1;
+  position: absolute;
+  inset: 5px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  border-radius: calc(var(--smcta-radius) * 0.85);
+}
+
+.bg::before,
+.bg::after {
+  content: "";
+  inset: 0;
+  position: absolute;
+  transition: all 1s ease;
+  z-index: -1;
+  filter: blur(4px);
+}
+
+.bg::before {
+  background: linear-gradient(
+    6deg,
+    #000000 0%,
+    #181c40 44%,
+    #121c71 48%,
+    #bb4c8f 57%,
+    #bb4c8f 59%,
+    #c5996e 62%,
+    #badeee 79%,
+    #83cafb 90%
+  );
+}
+
+.text {
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Acima de .glass (9) e .reflex (9) — evita “meio botão” sem estilo */
+  z-index: 12;
+  position: relative;
+  height: 100%;
+  font-size: clamp(0.85rem, 2.8vw, 23px);
+  font-weight: 500;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  border-radius: calc(var(--smcta-radius) * 0.85);
+  padding: 0 0.75rem;
+  text-align: center;
+  box-shadow:
+    inset -6px -2px 2px -2px rgb(0 0 0 / 79%),
+    inset 6px -7px 2px -2px rgb(0 0 0 / 79%),
+    inset -1px 1px 4px 4px rgb(255 255 255 / 82%),
+    inset 1px 4px 5px #005880;
+}
+
+.state1 {
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  align-content: center;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: -0.08em;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.02em;
+  padding: 0 0.35rem;
+  box-sizing: border-box;
+}
+
+.charWrap {
+  display: inline-block;
+}
+
+.charInner {
+  animation: smctaWaveText 2.2s cubic-bezier(0.45, 0, 0.55, 1)
+    calc(var(--i) * -0.13s) infinite;
+  animation-play-state: paused;
+  display: inline-block;
+}
+
+.area:hover .charInner {
+  animation-play-state: running;
+}
+
+.liquid {
+  position: absolute;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+  transition: 0.5s;
+  z-index: 2;
+  inset: 2px;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.wave {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transition: transform 0.8s cubic-bezier(0.5, -0.5, 0.5, 1.5);
+  filter: blur(4px);
+  top: 790px;
+  left: -80px;
+}
+
+.wave::before {
+  content: "";
+  width: 1000px;
+  height: 1000px;
+  position: absolute;
+  left: 50%;
+  border-radius: 48%;
+  background: radial-gradient(white 50%, #03081b 70%);
+  animation: smctaWave 5s linear infinite;
+  opacity: 0.5;
+  filter: blur(2px);
+  top: -8px;
+}
+
+.area:hover .particles {
+  opacity: 1;
+}
+
+.area:hover .electric {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.area:hover .button {
+  transform: translate(0px, -4px);
+}
+
+.area:hover .liquid .wave {
+  transform: translateY(-5px);
+}
+
+@media (max-width: 768px) {
+  .liquid {
+    display: none;
+  }
+
+  .splash {
+    width: min(90vw, 200px);
+  }
+
+  .button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .electric,
+  .splash,
+  .outline::before,
+  .rainbow::after,
+  .wave::before,
+  .particle::before {
+    animation: none !important;
+  }
+
+  .area:hover .electric {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+
+  .charInner {
+    animation: none !important;
+  }
+}

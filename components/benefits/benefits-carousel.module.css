@@ -1,0 +1,242 @@
+.root {
+  width: 100%;
+  max-width: 56rem;
+  margin-inline: auto;
+}
+
+.grid {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.visualWrap {
+  position: relative;
+  width: 100%;
+  height: 18rem;
+  perspective: 1000px;
+}
+
+@media (min-width: 640px) {
+  .visualWrap {
+    height: 23rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .visualWrap {
+    height: 26rem;
+  }
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  transition: all 0.8s cubic-bezier(0.4, 2, 0.3, 1);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.cardMedia {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #0a0e12;
+  transform: translateZ(0);
+}
+
+.cardImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+}
+
+.cardImageContain {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  background: linear-gradient(
+    160deg,
+    rgba(12, 18, 16, 0.98) 0%,
+    rgba(6, 10, 14, 1) 100%
+  );
+  padding: 0.35rem;
+}
+
+.cardMediaBlueprint {
+  background: linear-gradient(165deg, #e2ecf6 0%, #c8dae8 48%, #b8cedf 100%);
+}
+
+.cardImageBlueprint {
+  object-fit: contain;
+  object-position: center center;
+  padding: 0.65rem 0.5rem;
+  background: transparent;
+}
+
+.placeholder {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: linear-gradient(
+    145deg,
+    rgba(16, 32, 28, 0.95) 0%,
+    rgba(8, 12, 20, 0.98) 55%,
+    rgba(20, 40, 55, 0.9) 100%
+  );
+}
+
+.placeholderIcon {
+  display: flex;
+  height: 3.5rem;
+  width: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(61, 255, 168, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(159, 224, 210, 0.95);
+}
+
+.placeholderLabel {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(212, 212, 216, 0.7);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+}
+
+.copy {
+  flex: 0 0 auto;
+  text-align: left;
+}
+
+.step {
+  margin-bottom: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(61, 255, 168, 0.75);
+}
+
+.title {
+  margin-bottom: 0.25rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fafafa;
+}
+
+.tagline {
+  margin-bottom: 1.25rem;
+  font-size: 0.925rem;
+  font-weight: 500;
+  color: rgb(61, 255, 168);
+}
+
+.description {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: rgb(161, 161, 170);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.25rem;
+  margin-top: 2rem;
+  padding-top: 0.5rem;
+}
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.dot {
+  height: 0.45rem;
+  width: 0.45rem;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 0;
+  cursor: pointer;
+  transition:
+    width 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.dot:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.dotActive {
+  width: 1.35rem;
+  background: rgba(61, 255, 168, 0.9);
+}
+
+.dot:focus-visible {
+  outline: 2px solid rgba(61, 255, 168, 0.55);
+  outline-offset: 2px;
+}
+
+.arrows {
+  display: flex;
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .controls {
+    margin-top: 2.5rem;
+  }
+}
+
+.arrowBtn {
+  display: flex;
+  height: 2.7rem;
+  width: 2.7rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 999px;
+  background-color: #141414;
+  color: #f1f1f7;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.arrowBtn:hover {
+  background-color: rgb(16, 120, 100);
+}
+
+.arrowBtn:focus-visible {
+  outline: 2px solid rgba(61, 255, 168, 0.6);
+  outline-offset: 2px;
+}

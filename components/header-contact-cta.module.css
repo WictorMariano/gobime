@@ -1,0 +1,52 @@
+.wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #f4f4f5;
+  cursor: pointer;
+  text-decoration: none;
+  background: transparent;
+  box-shadow: none;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.25s ease;
+}
+
+.wrap:hover .btn {
+  border-color: var(--gobime-neon);
+  color: #fff;
+  box-shadow: 0 0 20px var(--gobime-neon-glow);
+}
+
+.wrap:active .btn {
+  transform: translateY(1px);
+}
+
+.wrapFull {
+  display: block;
+  width: 100%;
+}
+
+.wrapFull .btn {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}
