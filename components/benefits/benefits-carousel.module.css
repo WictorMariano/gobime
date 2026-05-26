@@ -69,6 +69,7 @@
     rgba(6, 10, 14, 1) 100%
   );
   padding: 0.35rem;
+  transform: scale(1.08);
 }
 
 .cardMediaBlueprint {
@@ -80,6 +81,7 @@
   object-position: center center;
   padding: 0.65rem 0.5rem;
   background: transparent;
+  transform: scale(1.08);
 }
 
 .placeholder {

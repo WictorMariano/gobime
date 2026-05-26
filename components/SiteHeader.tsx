@@ -11,6 +11,7 @@ const nav = [
   { label: "Serviços", href: "/#servicos" },
   { label: "Portfólio", href: "/#portfolio" },
   { label: "Benefícios", href: "/#beneficios" },
+  { label: "Sobre nós", href: "/#para-quem" },
 ] as const;
 
 function LogoLink({ className }: { className?: string }) {
@@ -18,11 +19,11 @@ function LogoLink({ className }: { className?: string }) {
     <Link
       href="/#topo"
       className={cn(
-        "shrink-0 text-lg font-semibold tracking-tight text-white transition-colors hover:text-[var(--gobime-neon)] sm:text-xl",
+        "shrink-0 text-lg font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:text-[var(--gobime-neon)] sm:text-xl",
         className
       )}
     >
-      Gobime
+      GOBIME
     </Link>
   );
 }

@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import Image, { type StaticImageData } from "next/image";
 import {
   useCallback,
   useEffect,
@@ -16,6 +17,10 @@ import {
   type BenefitIconKey,
 } from "@/components/benefits/benefitCarouselIcons";
 import styles from "@/components/benefits/benefits-carousel.module.css";
+import caixaPrevisivelImage from "@/imagens porque gobime/caixa previsivel.png";
+import conversaDiretaImage from "@/imagens porque gobime/conversa direta.png";
+import escalaImage from "@/imagens porque gobime/escala.png";
+import resultadoRealImage from "@/imagens porque gobime/resultado real.png";
 import { cn } from "@/lib/cn";
 
 export type BenefitCarouselItem = {
@@ -39,6 +44,13 @@ type CircularBenefitsCarouselProps = {
 };
 
 const DEFAULT_AUTOPLAY_MS = 9000;
+
+const benefitImagesById = {
+  1: caixaPrevisivelImage,
+  2: conversaDiretaImage,
+  3: resultadoRealImage,
+  4: escalaImage,
+} satisfies Record<number, StaticImageData>;
 
 function calculateGap(width: number) {
   const minWidth = 1024;
@@ -217,7 +229,10 @@ export function CircularBenefitsCarousel({
         <div className={styles.visualWrap} ref={visualRef}>
           {items.map((item, index) => {
             const Icon = getBenefitIcon(item.icon);
-            const hasImage = Boolean(item.imageSrc?.trim());
+            const imageSrc: StaticImageData | string | undefined =
+              benefitImagesById[item.id as keyof typeof benefitImagesById] ??
+              item.imageSrc;
+            const hasImage = Boolean(imageSrc);
             const fitContain = item.imageFit === "contain";
             const isBlueprint = item.imageTheme === "blueprint";
             const imageClass = cn(
@@ -239,14 +254,23 @@ export function CircularBenefitsCarousel({
                       isBlueprint && styles.cardMediaBlueprint
                     )}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.imageSrc!}
-                      alt={item.imageAlt ?? item.title}
-                      className={imageClass}
-                      loading="eager"
-                      decoding="async"
-                    />
+                    {typeof imageSrc === "string" ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={imageSrc}
+                        alt={item.imageAlt ?? item.title}
+                        className={imageClass}
+                        loading="eager"
+                        decoding="async"
+                      />
+                    ) : (
+                      <Image
+                        src={imageSrc}
+                        alt={item.imageAlt ?? item.title}
+                        className={imageClass}
+                        priority
+                      />
+                    )}
                   </div>
                 ) : (
                   <div className={styles.placeholder}>

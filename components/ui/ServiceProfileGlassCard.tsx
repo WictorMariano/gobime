@@ -1,129 +1,198 @@
 "use client";
 
-import { useReducedMotion } from "framer-motion";
+import Image, { type StaticImageData } from "next/image";
+import { ArrowRight } from "lucide-react";
+import type { CSSProperties } from "react";
 
 import { cn } from "@/lib/cn";
 
 import { ServiceCardIconSvg } from "@/components/ui/serviceCardIcons";
+import sistemasImage1 from "@/img sistemas/7.png";
+import sistemasImage2 from "@/img sistemas/8.png";
+import sistemasImage3 from "@/img sistemas/9.png";
+import caixaPrevisivelImage from "@/imagens porque gobime/caixa previsivel.png";
+import conversaDiretaImage from "@/imagens porque gobime/conversa direta.png";
+import escalaImage from "@/imagens porque gobime/escala.png";
+import resultadoRealImage from "@/imagens porque gobime/resultado real.png";
+import institucionalImage1 from "@/imagens-institucional/a1.png";
+import institucionalImage2 from "@/imagens-institucional/b2.png";
+import institucionalImage3 from "@/imagens-institucional/c3.png";
+import lpImage1 from "@/imagens-lp/1.png";
+import lpImage2 from "@/imagens-lp/2.png";
+import lpImage3 from "@/imagens-lp/3.png";
 
 import type { ServiceItem } from "./ServiceShrinkCard";
 
 export type ServiceProfileGlassCardProps = {
   item: ServiceItem;
+  index?: number;
   /** Se definido, a faixa inferior é clicável (ex.: `#contato` ou briefing). */
   footerHref?: string;
   className?: string;
 };
 
-const LEAD_MAX_LEN = 110;
+const SERVICE_IMAGE_POOL = [
+  lpImage1,
+  lpImage2,
+  lpImage3,
+] satisfies readonly StaticImageData[];
+
+const INSTITUTIONAL_IMAGE_POOL = [
+  institucionalImage1,
+  institucionalImage2,
+  institucionalImage3,
+] satisfies readonly StaticImageData[];
+
+const SYSTEMS_IMAGE_POOL = [
+  sistemasImage1,
+  sistemasImage2,
+  sistemasImage3,
+] satisfies readonly StaticImageData[];
+
+const AI_CONSULTING_IMAGE_POOL = [
+  caixaPrevisivelImage,
+  resultadoRealImage,
+  conversaDiretaImage,
+] satisfies readonly StaticImageData[];
+
+const ATOMIC_PACKAGES_IMAGE_POOL = [
+  resultadoRealImage,
+  escalaImage,
+  caixaPrevisivelImage,
+] satisfies readonly StaticImageData[];
+
+const COMMERCIAL_VIDEOS_IMAGE_POOL = [
+  conversaDiretaImage,
+  escalaImage,
+  resultadoRealImage,
+] satisfies readonly StaticImageData[];
+
+const LEAD_MAX_LEN = 155;
 
 function splitDescription(text: string, maxLen = LEAD_MAX_LEN) {
   const t = text.trim();
-  const match = t.match(/^(.+?[.!?])(\s+)([\s\S]*)$/);
-  const firstFull = match?.[1] ?? t;
-  let lead = firstFull;
+  let lead = t;
   if (lead.length > maxLen) {
     lead = `${lead.slice(0, maxLen - 1).trim()}…`;
   }
-  const rest = match?.[3]?.trim() ?? "";
-  return { lead, rest };
+  return lead;
 }
 
-const FOOTER_LABEL = "Começar agora";
+function getServiceImages(item: ServiceItem, index: number) {
+  if (item.title === "Sistemas Web") {
+    return [...SYSTEMS_IMAGE_POOL];
+  }
+  if (item.title === "Consultoria IA para negócios") {
+    return [...AI_CONSULTING_IMAGE_POOL];
+  }
+  if (item.title === "Pacotes Atômicos") {
+    return [...ATOMIC_PACKAGES_IMAGE_POOL];
+  }
+  if (item.title === "Vídeos comerciais") {
+    return [...COMMERCIAL_VIDEOS_IMAGE_POOL];
+  }
+
+  const pool =
+    item.title === "Sites Institucionais"
+      ? [...INSTITUTIONAL_IMAGE_POOL]
+      : [...SERVICE_IMAGE_POOL];
+
+  return [
+    pool[index % pool.length],
+    pool[(index + 1) % pool.length],
+    pool[(index + 2) % pool.length],
+  ];
+}
+
+function getImageStyle(index: number): CSSProperties {
+  return {
+    "--x": `${index * 34}px`,
+    "--tx": `${index * 76}px`,
+    "--ri": `${index * 2 - 3}deg`,
+    "--r": `${index * 5 - 5}deg`,
+    zIndex: 10 - index,
+  } as CSSProperties;
+}
+
+function ServiceStats({ item }: { item: ServiceItem }) {
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-400">
+      {item.icon ? (
+        <span className="flex items-center gap-1.5">
+          <ServiceCardIconSvg
+            name={item.icon}
+            className="h-4 w-4 text-[var(--gobime-neon)]"
+          />
+          <span>Execução sob medida</span>
+        </span>
+      ) : null}
+      <span className="flex items-center gap-1.5">
+        <span className="h-1.5 w-1.5 rounded-full bg-[var(--gobime-neon)] shadow-[0_0_12px_var(--gobime-neon)]" />
+        <span>Foco em conversão</span>
+      </span>
+    </div>
+  );
+}
 
 export function ServiceProfileGlassCard({
   item,
+  index = 0,
   footerHref,
   className,
 }: ServiceProfileGlassCardProps) {
-  const reduceMotion = useReducedMotion();
-  const { lead: descriptionLead, rest: descriptionRest } = splitDescription(
-    item.description
-  );
-  const hasSobre = descriptionRest.length > 0;
+  const images = getServiceImages(item, index);
+  const descriptionLead = splitDescription(item.description);
+  const href = footerHref ?? "#contato";
 
   return (
-    <article
-      aria-label={`Serviço: ${item.title}`}
+    <a
+      href={href}
+      aria-label={`Conheça o serviço ${item.title}`}
       className={cn(
-        "group relative flex w-full max-w-[290px] flex-col overflow-hidden rounded-[26px] outline-none focus-visible:ring-2 focus-visible:ring-[#3dffa8]/45",
+        "group relative block h-full w-full max-w-sm cursor-pointer overflow-hidden rounded-2xl border border-white/[0.1] bg-zinc-950/70 p-6 text-white shadow-[0_18px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/[0.03] backdrop-blur-md transition-all duration-300 ease-in-out hover:-translate-y-1 hover:border-[var(--gobime-neon)]/35 hover:shadow-[0_28px_80px_rgba(0,0,0,0.48)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300/70 lg:max-w-md",
         className
       )}
     >
-      <div
-        className="relative z-[1] p-5"
-        style={{
-          background: `
-            radial-gradient(140% 120% at 0% 0%, rgba(255,255,255,0.12), transparent 45%),
-            radial-gradient(90% 70% at 100% 0%, rgba(56,189,248,0.06), transparent 50%),
-            radial-gradient(80% 60% at 0% 100%, rgba(45,130,110,0.07), transparent 48%),
-            linear-gradient(180deg, #141414, #050505)`,
-        }}
-      >
-        <div
-          className="pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-[250ms] ease-out group-hover:opacity-100 group-focus-within:opacity-100"
-          style={{
-            background: `radial-gradient(140px 120px at 30% 0%, rgba(255,255,255,0.22), rgba(255,255,255,0.08) 40%, transparent 70%)`,
-          }}
-          aria-hidden
-        />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(61,255,168,0.16),transparent_32%),radial-gradient(circle_at_100%_20%,rgba(56,189,248,0.1),transparent_30%)] opacity-80 transition-opacity duration-300 group-hover:opacity-100" />
 
-        <div className="relative z-[2]">
-          {item.icon ? (
-            <div className="mb-2 flex items-center gap-2" aria-hidden>
-              <ServiceCardIconSvg
-                name={item.icon}
-                className="h-4 w-4 shrink-0 text-white/50"
-              />
-            </div>
-          ) : null}
-          <h3 className="text-[15px] font-semibold leading-snug text-white">
+      <div className="relative flex h-full flex-col">
+        <div className="mb-6 flex items-start justify-between gap-5">
+          <h3 className="text-2xl font-bold tracking-[-0.055em] text-white sm:text-3xl">
             {item.title}
           </h3>
-          <p className="mt-3 text-xs leading-relaxed text-white/[0.72]">
-            {descriptionLead}
-          </p>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-200 transition-transform duration-300 ease-in-out group-hover:translate-x-1 group-hover:text-[var(--gobime-neon)]">
+            <ArrowRight className="h-5 w-5" />
+          </span>
         </div>
+
+        <div className="relative mb-6 h-36 overflow-visible sm:h-40">
+          {images.map((src, imageIndex) => (
+            <div
+              key={`${item.title}-${imageIndex}`}
+              className={cn(
+                "absolute h-full w-[44%] translate-x-[var(--x)] rotate-[var(--ri)] overflow-hidden rounded-xl border-2 border-black/70 bg-zinc-900 shadow-[0_16px_36px_rgba(0,0,0,0.45)] transition-all duration-300 ease-in-out",
+                "group-hover:translate-x-[var(--tx)] group-hover:rotate-[var(--r)]"
+              )}
+              style={getImageStyle(imageIndex)}
+            >
+              <Image
+                src={src}
+                alt={`${item.title} visual ${imageIndex + 1}`}
+                fill
+                sizes="(min-width: 1024px) 150px, 38vw"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-white/10" />
+            </div>
+          ))}
+        </div>
+
+        <ServiceStats item={item} />
+
+        <p className="text-sm leading-relaxed text-zinc-400">
+          {descriptionLead}
+        </p>
       </div>
-
-      {hasSobre ? (
-        <div
-          className={cn(
-            "flex-1 overflow-hidden bg-[#0c0c0c]",
-            reduceMotion
-              ? "max-h-[17rem]"
-              : "max-h-0 transition-[max-height] duration-[450ms] [transition-timing-function:cubic-bezier(0.2,0.8,0.2,1)] group-hover:max-h-[17rem] group-focus-within:max-h-[17rem]"
-          )}
-        >
-          <div className="border-t border-white/[0.06] px-5 pt-3.5 pb-6">
-            <div className="text-[13px] font-semibold text-white">Sobre</div>
-            <p className="mt-1.5 text-xs leading-relaxed text-white/[0.75]">
-              {descriptionRest}
-            </p>
-          </div>
-        </div>
-      ) : null}
-
-      {footerHref ? (
-        <a
-          href={footerHref}
-          className={cn(
-            "metallic-green-cta-strip mt-1 block shrink-0 rounded-b-[26px] no-underline transition-opacity hover:opacity-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300/70",
-            !hasSobre && "rounded-t-[26px]"
-          )}
-        >
-          <span className="relative z-[1]">{FOOTER_LABEL}</span>
-        </a>
-      ) : (
-        <div
-          className={cn(
-            "metallic-green-cta-strip mt-1 shrink-0 rounded-b-[26px]",
-            !hasSobre && "rounded-t-[26px]"
-          )}
-        >
-          <span className="relative z-[1]">{FOOTER_LABEL}</span>
-        </div>
-      )}
-    </article>
+    </a>
   );
 }

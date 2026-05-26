@@ -5,9 +5,9 @@ export const site = {
     instagram: "#",
     twitter: "#",
     discord: "#",
-    whatsapp: "https://wa.me/",
+    whatsapp: "https://w.app/gobimewms",
     brief: "#contato",
-    contact: "#contato",
+    contact: "https://w.app/gobimewms",
   },
   services: {
     title: "O que a gente faz por você",

@@ -40,6 +40,7 @@ export function PortfolioShowcase({
 }: PortfolioShowcaseProps) {
   const showcase = projects.slice(0, 4);
   const shown = showcase.length;
+  const seeAllIsExternal = /^https?:\/\//.test(seeAllHref);
 
   return (
     <div className="relative overflow-hidden">
@@ -63,6 +64,8 @@ export function PortfolioShowcase({
         </div>
         <Link
           href={seeAllHref}
+          target={seeAllIsExternal ? "_blank" : undefined}
+          rel={seeAllIsExternal ? "noopener noreferrer" : undefined}
           className="inline-flex w-fit shrink-0 items-center rounded-xl border border-white/[0.1] bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-zinc-300 no-underline transition-colors hover:border-white/[0.14] hover:bg-white/[0.05] hover:text-white"
         >
           {seeAllLabel} →
