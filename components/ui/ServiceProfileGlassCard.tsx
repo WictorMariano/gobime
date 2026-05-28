@@ -1,6 +1,7 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { CSSProperties } from "react";
 
@@ -26,8 +27,8 @@ import type { ServiceItem } from "./ServiceShrinkCard";
 export type ServiceProfileGlassCardProps = {
   item: ServiceItem;
   index?: number;
-  /** Se definido, a faixa inferior é clicável (ex.: `#contato` ou briefing). */
-  footerHref?: string;
+  /** Link de destino do botão "Saiba mais". */
+  learnMoreHref?: string;
   className?: string;
 };
 
@@ -137,19 +138,18 @@ function ServiceStats({ item }: { item: ServiceItem }) {
 export function ServiceProfileGlassCard({
   item,
   index = 0,
-  footerHref,
+  learnMoreHref,
   className,
 }: ServiceProfileGlassCardProps) {
   const images = getServiceImages(item, index);
   const descriptionLead = splitDescription(item.description);
-  const href = footerHref ?? "#contato";
+  const href = learnMoreHref ?? "#contato";
+  const isInternal = href.startsWith("/") || href.startsWith("#");
 
   return (
-    <a
-      href={href}
-      aria-label={`Conheça o serviço ${item.title}`}
+    <div
       className={cn(
-        "group relative block h-full w-full max-w-sm cursor-pointer overflow-hidden rounded-2xl border border-white/[0.1] bg-zinc-950/70 p-6 text-white shadow-[0_18px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/[0.03] backdrop-blur-md transition-all duration-300 ease-in-out hover:-translate-y-1 hover:border-[var(--gobime-neon)]/35 hover:shadow-[0_28px_80px_rgba(0,0,0,0.48)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300/70 lg:max-w-md",
+        "group relative block h-full w-full max-w-sm overflow-hidden rounded-2xl border border-white/[0.1] bg-zinc-950/70 p-6 text-white shadow-[0_18px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/[0.03] backdrop-blur-md transition-all duration-300 ease-in-out hover:-translate-y-1 hover:border-[var(--gobime-neon)]/35 hover:shadow-[0_28px_80px_rgba(0,0,0,0.48)] lg:max-w-md",
         className
       )}
     >
@@ -192,7 +192,29 @@ export function ServiceProfileGlassCard({
         <p className="text-sm leading-relaxed text-zinc-400">
           {descriptionLead}
         </p>
+
+        <div className="mt-6">
+          {isInternal ? (
+            <Link
+              href={href}
+              aria-label={`Saiba mais sobre ${item.title}`}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/20 bg-white/[0.05] px-5 py-2 text-sm font-semibold text-zinc-100 transition hover:border-[var(--gobime-neon)]/60 hover:bg-[var(--gobime-neon)]/10 hover:text-white"
+            >
+              Saiba mais
+            </Link>
+          ) : (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Saiba mais sobre ${item.title}`}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/20 bg-white/[0.05] px-5 py-2 text-sm font-semibold text-zinc-100 transition hover:border-[var(--gobime-neon)]/60 hover:bg-[var(--gobime-neon)]/10 hover:text-white"
+            >
+              Saiba mais
+            </a>
+          )}
+        </div>
       </div>
-    </a>
+    </div>
   );
 }

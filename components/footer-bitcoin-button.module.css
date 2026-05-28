@@ -1,0 +1,62 @@
+.button {
+  text-decoration: none;
+  line-height: 1;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 10px 10px 20px rgba(0, 0, 0, 0.25);
+  background-color: #fff;
+  color: #121212;
+  border: none;
+  cursor: pointer;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.buttonDecor {
+  position: absolute;
+  inset: 0;
+  background-color: var(--clr, #f7931a);
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+  z-index: 0;
+}
+
+.buttonContent {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  position: relative;
+  overflow: hidden;
+  font-size: 0.875rem;
+}
+
+.buttonIcon {
+  width: 48px;
+  height: 40px;
+  background-color: var(--clr, #f7931a);
+  display: grid;
+  place-items: center;
+}
+
+.buttonText {
+  display: inline-block;
+  transition: color 0.2s ease;
+  padding: 2px 1.5rem 2px 0.75rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.button:hover .buttonText {
+  color: #fff;
+}
+
+.button:hover .buttonDecor {
+  transform: translateX(0);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--clr, #f7931a);
+  outline-offset: 2px;
+}

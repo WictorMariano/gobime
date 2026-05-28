@@ -2,7 +2,7 @@ export const site = {
   name: "Gobime",
   links: {
     /** Troque pelos links reais */
-    instagram: "#",
+    instagram: "https://www.instagram.com/gobime.pro/",
     twitter: "#",
     discord: "#",
     whatsapp: "https://w.app/gobimewms",

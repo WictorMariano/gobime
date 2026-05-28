@@ -138,6 +138,23 @@ function FinalCtaPill({
   );
 }
 
+function getServiceLearnMoreHref(title: string) {
+  if (
+    title === "Landing Pages" ||
+    title === "Sites Institucionais" ||
+    title === "Sistemas Web"
+  ) {
+    return "/websiteseprecos";
+  }
+  if (title === "Pacotes Atômicos") {
+    return "/pacotesatomicos";
+  }
+  if (title === "Vídeos comerciais" || title === "Consultoria IA para negócios") {
+    return site.links.contact;
+  }
+  return site.links.brief;
+}
+
 export function SitePage() {
   return (
     <div id="topo" className="relative isolate min-h-screen">
@@ -207,7 +224,8 @@ export function SitePage() {
         </div>
       </TestSectionHero>
 
-      <main className="relative z-[1] mx-auto max-w-6xl px-4 pb-24 pt-12 sm:px-6 sm:pt-16 md:pt-20">
+      <main className="relative z-[1] pb-24 pt-12 sm:pt-16 md:pt-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <section
           id="servicos"
           className="scroll-mt-24"
@@ -235,7 +253,7 @@ export function SitePage() {
                   <ServiceProfileGlassCard
                     item={item}
                     index={i}
-                    footerHref={site.links.brief}
+                    learnMoreHref={getServiceLearnMoreHref(item.title)}
                   />
                 </div>
               </Reveal>
@@ -366,77 +384,96 @@ export function SitePage() {
           </div>
         </section>
 
-        <section
-          id="contato"
-          className="mt-20 scroll-mt-24 md:mt-28"
-          aria-labelledby="cta-heading"
-        >
-          <Reveal>
-            <div className="final-cta-shell relative isolate overflow-hidden rounded-[2rem] border border-white/[0.09] bg-black px-5 py-16 text-center shadow-[0_32px_100px_rgba(0,0,0,0.55)] sm:px-8 md:py-20">
-              <div className="final-cta-aurora absolute left-1/2 top-1/2 -z-10 h-[28rem] w-[52rem] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl" />
-              <div className="final-cta-grid absolute inset-0 -z-10" />
-              <div
-                className="final-cta-giant absolute -bottom-8 left-1/2 -z-10 -translate-x-1/2 select-none whitespace-nowrap"
-                aria-hidden
+        </div>
+      </main>
+
+      <section
+        id="contato"
+        className="relative z-[1] mt-20 scroll-mt-24 md:mt-28"
+        aria-labelledby="cta-heading"
+      >
+        <Reveal>
+          <div className="final-cta-shell relative isolate min-h-[70vh] w-full overflow-hidden border-y border-white/[0.09] bg-black px-4 py-16 text-center shadow-[0_32px_100px_rgba(0,0,0,0.55)] sm:px-6 md:py-24">
+            <div className="final-cta-aurora absolute left-1/2 top-1/2 -z-10 h-[36rem] w-[80rem] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl" />
+            <div className="final-cta-grid absolute inset-0 -z-10" />
+            <div
+              className="final-cta-giant absolute -bottom-8 left-1/2 -z-10 -translate-x-1/2 select-none whitespace-nowrap"
+              aria-hidden
+            >
+              GOBIME
+            </div>
+
+            <div className="absolute left-1/2 top-8 w-[120%] -translate-x-1/2 -rotate-2 overflow-hidden border-y border-white/10 bg-black/45 py-3 backdrop-blur-md">
+              <div className="final-cta-marquee flex w-max text-xs font-bold uppercase tracking-[0.25em] text-zinc-500">
+                <FinalCtaMarqueeItem />
+                <FinalCtaMarqueeItem />
+                <FinalCtaMarqueeItem />
+                <FinalCtaMarqueeItem />
+              </div>
+            </div>
+
+            <div className="relative z-10 mx-auto mt-16 flex w-full max-w-5xl flex-col items-center">
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-medium uppercase tracking-[0.22em] text-zinc-400 backdrop-blur-md">
+                <Sparkles className="h-3.5 w-3.5 text-[var(--gobime-neon)]" />
+                Próximo Passo
+              </p>
+              <h2
+                id="cta-heading"
+                className="final-cta-title mt-7 text-balance text-4xl font-black tracking-[-0.06em] text-white sm:text-5xl md:text-7xl"
               >
-                GOBIME
+                Pronto Pra Começar?
+              </h2>
+              <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+                Envie seu briefing ou fale com a gente pelo WhatsApp. A gente
+                entende o cenário, aponta o caminho e responde em até 24 horas.
+              </p>
+
+              <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <FinalCtaPill icon={<MousePointerClick className="h-4 w-4" />}>
+                  Briefing Rápido
+                </FinalCtaPill>
+                <FinalCtaPill icon={<ShieldCheck className="h-4 w-4" />}>
+                  Sem Compromisso Inicial
+                </FinalCtaPill>
+                <FinalCtaPill icon={<MessageCircle className="h-4 w-4" />}>
+                  Retorno Em Até 24h
+                </FinalCtaPill>
               </div>
 
-              <div className="absolute left-1/2 top-8 w-[120%] -translate-x-1/2 -rotate-2 overflow-hidden border-y border-white/10 bg-black/45 py-3 backdrop-blur-md">
-                <div className="final-cta-marquee flex w-max text-xs font-bold uppercase tracking-[0.25em] text-zinc-500">
-                  <FinalCtaMarqueeItem />
-                  <FinalCtaMarqueeItem />
-                  <FinalCtaMarqueeItem />
-                  <FinalCtaMarqueeItem />
-                </div>
+              <div className="mt-10">
+                <HeroPrismCta href={site.links.whatsapp}>Falar No WhatsApp</HeroPrismCta>
               </div>
 
-              <div className="relative z-10 mx-auto mt-16 flex max-w-4xl flex-col items-center">
-                <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-medium uppercase tracking-[0.22em] text-zinc-400 backdrop-blur-md">
-                  <Sparkles className="h-3.5 w-3.5 text-[var(--gobime-neon)]" />
-                  Próximo Passo
-                </p>
-                <h2
-                  id="cta-heading"
-                  className="final-cta-title mt-7 text-balance text-4xl font-black tracking-[-0.06em] text-white sm:text-5xl md:text-7xl"
-                >
-                  Pronto Pra Começar?
-                </h2>
-                <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-                  Envie seu briefing ou fale com a gente pelo WhatsApp. A gente
-                  entende o cenário, aponta o caminho e responde em até 24 horas.
-                </p>
-
-                <div className="mt-8 flex flex-wrap justify-center gap-3">
-                  <FinalCtaPill icon={<MousePointerClick className="h-4 w-4" />}>
-                    Briefing Rápido
-                  </FinalCtaPill>
-                  <FinalCtaPill icon={<ShieldCheck className="h-4 w-4" />}>
-                    Sem Compromisso Inicial
-                  </FinalCtaPill>
-                  <FinalCtaPill icon={<MessageCircle className="h-4 w-4" />}>
-                    Retorno Em Até 24h
-                  </FinalCtaPill>
+              <div className="mt-10 grid w-full gap-3 text-left sm:grid-cols-3">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm">
+                  <p className="text-xs uppercase tracking-[0.18em] text-zinc-500">
+                    Diagnóstico
+                  </p>
+                  <p className="mt-2 text-sm text-zinc-300">
+                    Entendemos seu cenário e montamos a direção ideal para seu momento.
+                  </p>
                 </div>
-
-                <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row">
-                  <HeroPrismCta href={site.links.brief}>
-                    {site.finalCta.button}
-                  </HeroPrismCta>
-                  <a
-                    href={site.links.whatsapp}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="final-cta-pill inline-flex min-h-12 items-center justify-center rounded-full px-7 py-3 text-sm font-semibold text-zinc-100 transition hover:text-white"
-                  >
-                    Falar No WhatsApp
-                  </a>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm">
+                  <p className="text-xs uppercase tracking-[0.18em] text-zinc-500">
+                    Direcionamento
+                  </p>
+                  <p className="mt-2 text-sm text-zinc-300">
+                    Você recebe uma visão clara de estrutura, prioridade e próximos passos.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm">
+                  <p className="text-xs uppercase tracking-[0.18em] text-zinc-500">
+                    Execução
+                  </p>
+                  <p className="mt-2 text-sm text-zinc-300">
+                    Partimos para construção com foco em conversão e crescimento real.
+                  </p>
                 </div>
               </div>
             </div>
-          </Reveal>
-        </section>
-      </main>
+          </div>
+        </Reveal>
+      </section>
 
       <SiteFooter />
     </div>

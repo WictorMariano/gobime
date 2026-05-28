@@ -17,7 +17,7 @@ const nav = [
 function LogoLink({ className }: { className?: string }) {
   return (
     <Link
-      href="/#topo"
+      href="/"
       className={cn(
         "shrink-0 text-lg font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:text-[var(--gobime-neon)] sm:text-xl",
         className
