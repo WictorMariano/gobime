@@ -1,0 +1,216 @@
+.section {
+  position: relative;
+  width: 100%;
+  padding-top: 3rem;
+  padding-bottom: 1rem;
+}
+
+.header {
+  position: relative;
+  z-index: 1;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 3rem;
+  max-width: 34rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  text-align: center;
+}
+
+.badge {
+  display: inline-flex;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0.25rem 1rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.columnsRegion {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  gap: 1.25rem;
+  overflow: hidden;
+  max-height: min(740px, 78vh);
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  );
+}
+
+.column {
+  flex: 1 1 0;
+  max-width: 22rem;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+
+.columnTrack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-bottom: 1.5rem;
+  will-change: transform;
+}
+
+.columnTrackAnimate {
+  animation: testimonial-column-scroll var(--column-duration, 18s) linear
+    infinite;
+}
+
+@keyframes testimonial-column-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+.card {
+  list-style: none;
+  margin: 0;
+  width: 100%;
+  max-width: 20rem;
+  cursor: default;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 2rem 1.75rem;
+  box-shadow:
+    0 24px 60px -40px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s ease;
+}
+
+.card:hover,
+.card:focus-within {
+  transform: translateY(-6px) scale(1.02);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 28px 70px -36px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.highlight {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.quote {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: rgb(161 161 170);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.avatar {
+  display: flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 25%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #000;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgb(228 228 231);
+}
+
+.avatarLogo {
+  padding: 0;
+}
+
+.avatarImg {
+  display: block;
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.author {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-style: normal;
+  color: #fff;
+}
+
+.role {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  color: rgb(113 113 122);
+}
+
+.staticGrid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  gap: 1rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .staticGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .columnsRegion {
+    gap: 1.5rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  .staticGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .columnTrackAnimate {
+    animation: none;
+  }
+}

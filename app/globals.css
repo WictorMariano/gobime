@@ -485,33 +485,6 @@ body {
   letter-spacing: 0;
 }
 
-/* Depoimentos — marquee infinito */
-@keyframes testimonial-marquee-scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.testimonial-marquee-track {
-  display: flex;
-  width: max-content;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .testimonial-marquee-track--animate {
-    animation: testimonial-marquee-scroll 42s linear infinite;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .testimonial-marquee-track--animate {
-    animation: none;
-  }
-}
-
 /* Verde metálico — faixa "Começar agora" (serviços) e acentos */
 .metallic-green-cta-strip {
   position: relative;

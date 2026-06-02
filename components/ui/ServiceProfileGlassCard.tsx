@@ -107,8 +107,8 @@ function getServiceImages(item: ServiceItem, index: number) {
 
 function getImageStyle(index: number): CSSProperties {
   return {
-    "--x": `${index * 34}px`,
-    "--tx": `${index * 76}px`,
+    "--x": `${index * 14}%`,
+    "--tx": `${index * 26}%`,
     "--ri": `${index * 2 - 3}deg`,
     "--r": `${index * 5 - 5}deg`,
     zIndex: 10 - index,
@@ -117,7 +117,7 @@ function getImageStyle(index: number): CSSProperties {
 
 function ServiceStats({ item }: { item: ServiceItem }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-400">
+    <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-400">
       {item.icon ? (
         <span className="flex items-center gap-1.5">
           <ServiceCardIconSvg
@@ -149,15 +149,15 @@ export function ServiceProfileGlassCard({
   return (
     <div
       className={cn(
-        "group relative block h-full w-full max-w-sm overflow-hidden rounded-2xl border border-white/[0.1] bg-zinc-950/70 p-6 text-white shadow-[0_18px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/[0.03] backdrop-blur-md transition-all duration-300 ease-in-out hover:-translate-y-1 hover:border-[var(--gobime-neon)]/35 hover:shadow-[0_28px_80px_rgba(0,0,0,0.48)] lg:max-w-md",
+        "group relative mx-auto block h-full w-full max-w-sm overflow-hidden rounded-2xl border border-white/[0.1] bg-zinc-950/70 p-6 text-white shadow-[0_18px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/[0.03] backdrop-blur-md transition-all duration-300 ease-in-out hover:-translate-y-1 hover:border-[var(--gobime-neon)]/35 hover:shadow-[0_28px_80px_rgba(0,0,0,0.48)]",
         className
       )}
     >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(61,255,168,0.16),transparent_32%),radial-gradient(circle_at_100%_20%,rgba(56,189,248,0.1),transparent_30%)] opacity-80 transition-opacity duration-300 group-hover:opacity-100" />
 
       <div className="relative flex h-full flex-col">
-        <div className="mb-6 flex items-start justify-between gap-5">
-          <h3 className="text-2xl font-bold tracking-[-0.055em] text-white sm:text-3xl">
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <h3 className="text-xl font-bold tracking-[-0.055em] text-white sm:text-2xl">
             {item.title}
           </h3>
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-200 transition-transform duration-300 ease-in-out group-hover:translate-x-1 group-hover:text-[var(--gobime-neon)]">
@@ -165,26 +165,29 @@ export function ServiceProfileGlassCard({
           </span>
         </div>
 
-        <div className="relative mb-6 h-36 overflow-visible sm:h-40">
-          {images.map((src, imageIndex) => (
-            <div
-              key={`${item.title}-${imageIndex}`}
-              className={cn(
-                "absolute h-full w-[44%] translate-x-[var(--x)] rotate-[var(--ri)] overflow-hidden rounded-xl border-2 border-black/70 bg-zinc-900 shadow-[0_16px_36px_rgba(0,0,0,0.45)] transition-all duration-300 ease-in-out",
-                "group-hover:translate-x-[var(--tx)] group-hover:rotate-[var(--r)]"
-              )}
-              style={getImageStyle(imageIndex)}
-            >
-              <Image
-                src={src}
-                alt={`${item.title} visual ${imageIndex + 1}`}
-                fill
-                sizes="(min-width: 1024px) 150px, 38vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-white/10" />
-            </div>
-          ))}
+        {/* Galeria 4:5 — altura = uma foto (48% do card), sem vão embaixo */}
+        <div className="relative mb-3 w-full overflow-visible">
+          <div className="relative aspect-[4/5] w-[48%] overflow-visible">
+            {images.map((src, imageIndex) => (
+              <div
+                key={`${item.title}-${imageIndex}`}
+                className={cn(
+                  "absolute top-0 left-0 aspect-[4/5] w-full translate-x-[var(--x)] rotate-[var(--ri)] overflow-hidden rounded-xl border-2 border-black/70 bg-zinc-900 shadow-[0_16px_36px_rgba(0,0,0,0.45)] transition-all duration-300 ease-in-out",
+                  "group-hover:translate-x-[var(--tx)] group-hover:rotate-[var(--r)]"
+                )}
+                style={getImageStyle(imageIndex)}
+              >
+                <Image
+                  src={src}
+                  alt={`${item.title} visual ${imageIndex + 1}`}
+                  fill
+                  sizes="(min-width: 1024px) 180px, 42vw"
+                  className="object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-white/10" />
+              </div>
+            ))}
+          </div>
         </div>
 
         <ServiceStats item={item} />

@@ -1,0 +1,239 @@
+.root {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  overflow: hidden;
+  padding-top: 2rem;
+  padding-bottom: 2.5rem;
+}
+
+.fadeLeft,
+.fadeRight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  width: clamp(80px, 12vw, 150px);
+  pointer-events: none;
+}
+
+.fadeLeft {
+  left: 0;
+  background: linear-gradient(
+    90deg,
+    #030608 0%,
+    rgba(3, 6, 8, 0.85) 40%,
+    transparent 100%
+  );
+}
+
+.fadeRight {
+  right: 0;
+  background: linear-gradient(
+    270deg,
+    #030608 0%,
+    rgba(3, 6, 8, 0.85) 40%,
+    transparent 100%
+  );
+}
+
+.marqueeViewport {
+  overflow: hidden;
+}
+
+.marqueeTrack {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.marqueeTrackAnimate {
+  animation: portfolio-marquee-scroll 54s linear infinite;
+}
+
+.marqueeGroup {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--portfolio-carousel-gap, 24px);
+  padding-right: var(--portfolio-carousel-gap, 24px);
+}
+
+@keyframes portfolio-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes portfolio-card-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, calc(-1 * var(--portfolio-scroll-distance, 0px)), 0);
+  }
+}
+
+.staticRow {
+  display: flex;
+  gap: var(--portfolio-carousel-gap, 24px);
+  overflow-x: auto;
+  padding: 0 1rem 0.5rem;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.card {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  scroll-snap-align: start;
+  text-decoration: none;
+  color: inherit;
+  width: min(78vw, 356px);
+  height: min(105vw, 480px);
+}
+
+@media (min-width: 640px) {
+  .card {
+    width: 356px;
+    height: 480px;
+  }
+}
+
+.imageWrap {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #0c1210 0%, #000 100%);
+}
+
+.imageViewport {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  bottom: 5.25rem;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0c1210 0%, #000 100%);
+  contain: layout paint;
+}
+
+.imageViewportScrollable {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.scrollImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
+
+.scrollImageAnimate {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover .scrollImageAnimate,
+  .card:focus-within .scrollImageAnimate {
+    animation: portfolio-card-scroll var(--portfolio-scroll-duration, 10s)
+      linear infinite alternate;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marqueeTrackAnimate {
+    animation: none;
+  }
+}
+
+.scrollHint {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  max-width: 9rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.55);
+  padding: 0.35rem 0.65rem;
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.card:hover .scrollHint,
+.card:focus-within .scrollHint {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .scrollHint {
+    opacity: 1;
+  }
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.imageMockup {
+  object-fit: contain;
+  object-position: center;
+  padding: 0.5rem;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.75) 100%
+  );
+  pointer-events: none;
+}
+
+.caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem;
+}
+
+.category {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #fff;
+  letter-spacing: -0.02em;
+}

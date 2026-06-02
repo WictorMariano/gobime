@@ -27,6 +27,7 @@ import { BenefitsSection } from "@/components/benefits/BenefitsSection";
 import { ServiceProfileGlassCard } from "@/components/ui/ServiceProfileGlassCard";
 import { HeroPrismCta } from "@/components/ui/HeroPrismCta";
 import { AudienceSection } from "@/components/audience/AudienceSection";
+import { ImmersiveSectionBackdrop } from "@/components/ui/ImmersiveSectionBackdrop";
 import { PortfolioShowcase } from "@/components/PortfolioShowcase";
 import { TestSectionHero } from "@/components/TestSectionHero";
 import { HeroStatsGlowBar } from "@/components/HeroStatsGlowBar";
@@ -224,74 +225,75 @@ export function SitePage() {
         </div>
       </TestSectionHero>
 
-      <main className="relative z-[1] pb-24 pt-12 sm:pt-16 md:pt-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <main className="relative z-[1] overflow-x-clip pb-24 pt-0">
+        {/* Serviços — encaixa na hero sem faixa entre seções */}
         <section
           id="servicos"
-          className="scroll-mt-24"
+          className="relative isolate -mt-px scroll-mt-24 overflow-hidden pt-14 pb-16 sm:pt-16 sm:pb-20 md:pt-20 md:pb-24"
           aria-labelledby="servicos-heading"
         >
-          <Reveal>
-            <div className="mx-auto mb-10 max-w-3xl text-center">
-              <GradientHeading
-                id="servicos-heading"
-                as="h2"
-                className="text-2xl font-semibold sm:text-3xl md:text-4xl"
-              >
-                {site.services.title}
-              </GradientHeading>
-              <p className="mt-4 text-pretty text-zinc-400">
-                {site.services.intro}
-              </p>
-            </div>
-          </Reveal>
+          <ImmersiveSectionBackdrop variant="services" />
+          <div className="relative z-[1] mx-auto w-full max-w-7xl px-6 sm:px-10 lg:px-12 xl:px-14">
+            <Reveal>
+              <div className="mx-auto mb-12 max-w-4xl text-center md:mb-16">
+                <GradientHeading
+                  id="servicos-heading"
+                  as="h2"
+                  className="text-2xl font-semibold sm:text-3xl md:text-4xl lg:text-[2.75rem]"
+                >
+                  {site.services.title}
+                </GradientHeading>
+                <p className="mt-5 text-pretty text-base leading-relaxed text-zinc-400 sm:text-lg">
+                  {site.services.intro}
+                </p>
+              </div>
+            </Reveal>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {site.services.items.map((item, i) => (
-              <Reveal key={`glass-${item.title}`} delay={i * 0.06}>
-                <div className="flex justify-center">
+            <div className="grid grid-cols-1 justify-items-center gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+              {site.services.items.map((item, i) => (
+                <Reveal key={`glass-${item.title}`} delay={i * 0.05} className="w-full max-w-sm">
                   <ServiceProfileGlassCard
                     item={item}
                     index={i}
                     learnMoreHref={getServiceLearnMoreHref(item.title)}
                   />
-                </div>
-              </Reveal>
-            ))}
-          </div>
-
-          <Reveal>
-            <div className="mx-auto mt-12 max-w-2xl text-center md:mt-16">
-              <p className="funnel-intro-text text-sm font-medium leading-relaxed sm:text-base">
-                {site.services.funnelIntro}
-              </p>
+                </Reveal>
+              ))}
             </div>
-          </Reveal>
 
-          <Reveal>
-            <div className="mx-auto mt-8 flex max-w-4xl flex-col items-center md:mt-10">
-              <div className="w-full max-w-md sm:max-w-lg md:max-w-xl">
-                <div className="rounded-2xl bg-gradient-to-br from-sky-500/30 via-slate-900/90 to-cyan-950/95 p-[3px] shadow-[0_28px_80px_-12px_rgba(0,0,0,0.75),0_0_0_1px_rgba(255,255,255,0.07)]">
-                  <FunnelSpotlightImage />
-                </div>
-              </div>
-              <div className="mx-auto mt-6 max-w-lg px-2 text-center sm:mt-8">
-                <p className="text-sm text-zinc-400 sm:text-base">
-                  {site.services.funnelStructuresLead}
+            <Reveal>
+              <div className="mx-auto mt-16 max-w-3xl text-center md:mt-20">
+                <p className="funnel-intro-text text-base font-medium leading-relaxed sm:text-lg">
+                  {site.services.funnelIntro}
                 </p>
-                <div className="mt-3 flex flex-wrap justify-center gap-2 sm:mt-4 sm:gap-2.5">
-                  {site.services.funnelStructureNiches.map((label, i) => (
-                    <NicheChip key={`${label}-${i}`}>{label}</NicheChip>
-                  ))}
+              </div>
+            </Reveal>
+
+            <Reveal>
+              <div className="mx-auto mt-10 flex w-full flex-col items-center md:mt-14">
+                <div className="w-full max-w-3xl lg:max-w-4xl">
+                  <div className="overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br from-emerald-950/40 via-slate-950/80 to-teal-950/50 p-[2px] shadow-[0_32px_100px_-24px_rgba(0,0,0,0.85)]">
+                    <FunnelSpotlightImage />
+                  </div>
+                </div>
+                <div className="mx-auto mt-8 max-w-2xl px-2 text-center sm:mt-10">
+                  <p className="text-base leading-relaxed text-zinc-400">
+                    {site.services.funnelStructuresLead}
+                  </p>
+                  <div className="mt-4 flex flex-wrap justify-center gap-2.5 sm:mt-5 sm:gap-3">
+                    {site.services.funnelStructureNiches.map((label, i) => (
+                      <NicheChip key={`${label}-${i}`}>{label}</NicheChip>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          </Reveal>
+            </Reveal>
+          </div>
         </section>
 
         <AudienceSection contactHref={site.links.contact} />
 
-        {/* Portfólio */}
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <section
           id="portfolio"
           className="mt-20 scroll-mt-24 md:mt-28"
@@ -315,13 +317,17 @@ export function SitePage() {
 
         <BenefitsSection />
 
-        {/* Depoimentos */}
+        </div>
+
+        {/* Depoimentos — largura total, fora do max-w-6xl */}
         <section
           id="depoimentos"
-          className="relative isolate mt-20 scroll-mt-24 overflow-hidden rounded-2xl border border-white/[0.07] bg-black py-12 md:mt-28 md:py-16"
+          className="relative isolate mt-20 scroll-mt-24 w-full overflow-hidden py-12 md:mt-28 md:py-16"
           aria-labelledby="depoimentos-heading"
         >
-          <Reveal>
+          <ImmersiveSectionBackdrop variant="testimonials" />
+
+          <Reveal className="relative z-[1]">
             <TestimonialsMarquee
               headingId="depoimentos-heading"
               title={site.testimonials.title}
@@ -342,6 +348,7 @@ export function SitePage() {
           </Reveal>
         </section>
 
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <StrategyMappingSection />
 
         {/* FAQ */}

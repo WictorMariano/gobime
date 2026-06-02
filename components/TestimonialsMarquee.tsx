@@ -1,9 +1,12 @@
 "use client";
 
 import { useReducedMotion } from "framer-motion";
+import type { CSSProperties } from "react";
 
 import { GradientHeading } from "@/components/ui/GradientHeading";
 import { cn } from "@/lib/cn";
+
+import styles from "./testimonials-marquee.module.css";
 
 export type TestimonialMarqueeItem = {
   highlight: string;
@@ -12,11 +15,11 @@ export type TestimonialMarqueeItem = {
   role: string;
   initials?: string;
   logoSrc?: string;
-  /** Fundo do avatar quando há logo (padrão: claro) */
   logoBg?: "light" | "dark" | "brand";
-  /** cover recorta laterais em logos retangulares */
   logoFit?: "contain" | "cover";
 };
+
+const COLUMN_DURATIONS = [16, 20, 18] as const;
 
 function initialsFromAuthor(author: string, explicit?: string) {
   if (explicit?.trim()) return explicit.trim().slice(0, 3);
@@ -29,62 +32,88 @@ function initialsFromAuthor(author: string, explicit?: string) {
   return author.slice(0, 2).toUpperCase();
 }
 
+function splitIntoColumns(
+  items: TestimonialMarqueeItem[],
+  columnCount: number
+): TestimonialMarqueeItem[][] {
+  const columns: TestimonialMarqueeItem[][] = Array.from(
+    { length: columnCount },
+    () => []
+  );
+
+  items.forEach((item, index) => {
+    columns[index % columnCount]?.push(item);
+  });
+
+  return columns.filter((column) => column.length > 0);
+}
+
 function TestimonialCard({ item }: { item: TestimonialMarqueeItem }) {
   const initials = initialsFromAuthor(item.author, item.initials);
 
   return (
-    <article
-      className={cn(
-        "flex h-full min-h-[280px] w-[min(100vw-2rem,340px)] shrink-0 flex-col rounded-2xl border border-white/[0.12] bg-white/[0.04] p-6 shadow-[0_24px_60px_-40px_rgba(0,0,0,0.9)] backdrop-blur-md sm:min-h-[260px] sm:w-[360px]"
-      )}
-    >
-      <p className="text-base font-semibold leading-snug tracking-[-0.03em] text-white">
-        {item.highlight}
-      </p>
-      <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-zinc-400">
-        <span className="text-zinc-600">&ldquo;</span>
-        {item.quote}
-        <span className="text-zinc-600">&rdquo;</span>
+    <li className={styles.card} tabIndex={0}>
+      <blockquote className="m-0 p-0">
+        <p className={styles.highlight}>{item.highlight}</p>
+        <p className={styles.quote}>
+          <span className="text-zinc-600">&ldquo;</span>
+          {item.quote}
+          <span className="text-zinc-600">&rdquo;</span>
+        </p>
+        <footer className={styles.footer}>
+          {item.logoSrc ? (
+            <span className={cn(styles.avatar, styles.avatarLogo)}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.logoSrc}
+                alt={`Logo ${item.author}`}
+                className={styles.avatarImg}
+              />
+            </span>
+          ) : (
+            <span className={styles.avatar} aria-hidden>
+              {initials}
+            </span>
+          )}
+          <div className="min-w-0">
+            <cite className={styles.author}>{item.author}</cite>
+            <span className={styles.role}>{item.role}</span>
+          </div>
+        </footer>
       </blockquote>
-      <footer className="mt-6 flex items-center gap-3 border-t border-white/[0.07] pt-5">
-        {item.logoSrc ? (
-          <span
-            className={cn(
-              "relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border",
-              item.logoBg === "brand" &&
-                "border-sky-400/30 bg-sky-500 p-1 shadow-[0_0_12px_rgba(14,165,233,0.35)]",
-              item.logoBg === "dark" && "border-white/[0.12] bg-black p-1.5",
-              (item.logoBg === "light" || !item.logoBg) &&
-                "border-white/[0.14] bg-white shadow-[0_0_0_1px_rgba(255,255,255,0.06)]",
-              item.logoFit === "cover" ? "p-0" : "p-1.5"
-            )}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={item.logoSrc}
-              alt={`Logo ${item.author}`}
-              className={cn(
-                item.logoFit === "cover"
-                  ? "h-full w-full scale-[1.22] object-cover object-center"
-                  : "h-full w-full object-contain object-center",
-                item.logoBg === "brand" && "mix-blend-screen"
-              )}
+    </li>
+  );
+}
+
+function TestimonialsColumn({
+  items,
+  duration,
+  className,
+}: {
+  items: TestimonialMarqueeItem[];
+  duration: number;
+  className?: string;
+}) {
+  return (
+    <div className={cn(styles.column, className)}>
+      <ul
+        className={cn(styles.columnTrack, styles.columnTrackAnimate, "m-0 list-none p-0")}
+        style={
+          {
+            "--column-duration": `${duration}s`,
+          } as CSSProperties
+        }
+      >
+        {[0, 1].map((loopIndex) =>
+          items.map((item) => (
+            <TestimonialCard
+              key={`${loopIndex}-${item.author}`}
+              item={item}
             />
-          </span>
-        ) : (
-          <span
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/[0.12] bg-white/[0.06] text-xs font-semibold tracking-wide text-zinc-200"
-            aria-hidden
-          >
-            {initials}
-          </span>
+          ))
         )}
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-white">{item.author}</p>
-          <p className="truncate text-xs text-zinc-500">{item.role}</p>
-        </div>
-      </footer>
-    </article>
+      </ul>
+    </div>
   );
 }
 
@@ -102,20 +131,25 @@ export function TestimonialsMarquee({
   headingId,
 }: TestimonialsMarqueeProps) {
   const reduceMotion = useReducedMotion();
-  const animate = !reduceMotion;
+  const animate = !reduceMotion && items.length > 0;
+
+  const columns = splitIntoColumns(items, 3);
 
   return (
-    <div className="relative">
-      <div className="relative z-[1] mx-auto mb-10 max-w-2xl px-1 text-center">
+    <div className={styles.section}>
+      <header className={styles.header}>
+        <span className={styles.badge}>Depoimentos</span>
         <GradientHeading
           id={headingId}
           as="h2"
-          className="text-2xl font-semibold sm:text-3xl md:text-4xl"
+          className="mt-6 text-2xl font-semibold sm:text-3xl md:text-4xl"
         >
           {title}
         </GradientHeading>
-        <p className="mt-4 text-zinc-400">{subtitle}</p>
-      </div>
+        <p className="mt-4 text-base leading-relaxed text-zinc-400 sm:text-lg">
+          {subtitle}
+        </p>
+      </header>
 
       {animate ? (
         <>
@@ -131,36 +165,30 @@ export function TestimonialsMarquee({
           </div>
 
           <div
-            className="relative z-[1] -mx-4 mt-1 sm:-mx-6 sm:mt-2 md:mt-4"
-            aria-hidden
+            className={styles.columnsRegion}
+            role="region"
+            aria-label="Depoimentos em rolagem"
           >
-            <div className="pointer-events-none absolute inset-y-0 left-0 z-[2] w-10 bg-gradient-to-r from-black via-black/80 to-transparent sm:w-16 md:w-24" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 z-[2] w-10 bg-gradient-to-l from-black via-black/80 to-transparent sm:w-16 md:w-24" />
-
-            <div className="overflow-hidden px-4 pb-2 sm:px-6">
-              <div className="testimonial-marquee-track testimonial-marquee-track--animate select-none">
-                <div className="flex shrink-0 gap-5 pr-5">
-                  {items.map((item) => (
-                    <TestimonialCard key={`a-${item.author}`} item={item} />
-                  ))}
-                </div>
-                <div className="flex shrink-0 gap-5 pr-5">
-                  {items.map((item) => (
-                    <TestimonialCard key={`b-${item.author}`} item={item} />
-                  ))}
-                </div>
-              </div>
-            </div>
+            {columns.map((columnItems, index) => (
+              <TestimonialsColumn
+                key={`col-${index}`}
+                items={columnItems}
+                duration={COLUMN_DURATIONS[index] ?? 18}
+                className={cn(
+                  index === 1 && "hidden md:block",
+                  index === 2 && "hidden lg:block"
+                )}
+              />
+            ))}
           </div>
         </>
       ) : (
-        <div
-          className="relative z-[1] mt-4 grid grid-cols-1 gap-4 px-4 sm:grid-cols-2 sm:px-6 md:mt-6 lg:grid-cols-3"
-          role="list"
-        >
+        <div className={styles.staticGrid} role="list">
           {items.map((item) => (
             <div key={item.author} role="listitem">
-              <TestimonialCard item={item} />
+              <ul className="m-0 list-none p-0">
+                <TestimonialCard item={item} />
+              </ul>
             </div>
           ))}
         </div>
