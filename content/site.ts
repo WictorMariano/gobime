@@ -5,9 +5,11 @@ export const site = {
     instagram: "https://www.instagram.com/gobime.pro/",
     twitter: "#",
     discord: "#",
-    whatsapp: "https://w.app/gobimewms",
+    whatsapp:
+      "https://wa.me/5581983398018?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Gobime%20e%20quero%20saber%20mais",
     brief: "#contato",
-    contact: "https://w.app/gobimewms",
+    contact:
+      "https://wa.me/5581983398018?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Gobime%20e%20quero%20saber%20mais",
   },
   services: {
     title: "O que a gente faz por você",

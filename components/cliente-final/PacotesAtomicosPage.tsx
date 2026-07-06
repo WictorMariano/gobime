@@ -12,7 +12,9 @@ import { pacotesAtomicosPage } from "@/content/pacotes-atomicos";
 import paginasFunil from "@/imagem pagina funil/paginas.png";
 import { cn } from "@/lib/cn";
 
-const PACOTES_ATOMICOS_WHATSAPP_LINK = "https://w.app/gobimepacksatm";
+import { site } from "@/content/site";
+
+const PACOTES_ATOMICOS_WHATSAPP_LINK = site.links.whatsapp;
 
 function BulletList({ items }: { items: readonly string[] }) {
   return (
