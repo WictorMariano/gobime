@@ -249,9 +249,9 @@ export function SitePage() {
               </div>
             </Reveal>
 
-            <div className="grid grid-cols-1 justify-items-center gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            <div className="grid grid-cols-1 justify-items-center gap-7 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3 lg:gap-8">
               {site.services.items.map((item, i) => (
-                <Reveal key={`glass-${item.title}`} delay={i * 0.05} className="w-full max-w-sm">
+                <Reveal key={`glass-${item.title}`} delay={i * 0.05} className="w-full max-w-md">
                   <ServiceProfileGlassCard
                     item={item}
                     index={i}

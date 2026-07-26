@@ -71,17 +71,6 @@ const COMMERCIAL_VIDEOS_IMAGE_POOL = [
   resultadoRealImage,
 ] satisfies readonly StaticImageData[];
 
-const LEAD_MAX_LEN = 155;
-
-function splitDescription(text: string, maxLen = LEAD_MAX_LEN) {
-  const t = text.trim();
-  let lead = t;
-  if (lead.length > maxLen) {
-    lead = `${lead.slice(0, maxLen - 1).trim()}…`;
-  }
-  return lead;
-}
-
 function getServiceImages(item: ServiceItem, index: number) {
   if (item.title === "Sistemas Web") {
     return [...SYSTEMS_IMAGE_POOL];
@@ -145,14 +134,13 @@ export function ServiceProfileGlassCard({
   className,
 }: ServiceProfileGlassCardProps) {
   const images = getServiceImages(item, index);
-  const descriptionLead = splitDescription(item.description);
   const href = learnMoreHref ?? "#contato";
   const isInternal = href.startsWith("/") || href.startsWith("#");
 
   return (
     <div
       className={cn(
-        "group relative mx-auto block h-full w-full max-w-sm overflow-hidden rounded-2xl border border-white/[0.1] bg-zinc-950/70 p-6 text-white shadow-[0_18px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/[0.03] backdrop-blur-md transition-all duration-300 ease-in-out hover:-translate-y-1 hover:border-[var(--gobime-neon)]/35 hover:shadow-[0_28px_80px_rgba(0,0,0,0.48)]",
+        "group relative mx-auto block h-full w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.1] bg-zinc-950/70 p-7 text-white shadow-[0_18px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/[0.03] backdrop-blur-md transition-all duration-300 ease-in-out hover:-translate-y-1 hover:border-[var(--gobime-neon)]/35 hover:shadow-[0_28px_80px_rgba(0,0,0,0.48)] sm:p-8",
         className
       )}
     >
@@ -195,8 +183,8 @@ export function ServiceProfileGlassCard({
 
         <ServiceStats item={item} />
 
-        <p className="text-sm leading-relaxed text-zinc-400">
-          {descriptionLead}
+        <p className="text-[0.95rem] leading-relaxed text-zinc-400 sm:text-base">
+          {item.description}
         </p>
 
         <div className="mt-6">

@@ -31,7 +31,7 @@ export const site = {
         icon: "chart" as const,
         coverImageSrc: "/services/landing-pages.png",
         description:
-          "Cada página é criada para um fim específico: capturar leads ou vender direto. Sem distrações, com mensagem clara e foco total na ação que importa, sua campanha ganha força e seus resultados aparecem mais rápido.",
+          "Páginas feitas para capturar leads ou vender direto — mensagem clara, sem distrações e foco total na ação que importa.",
         cta: "Quero minha landing",
       },
       {
@@ -39,7 +39,7 @@ export const site = {
         icon: "layout" as const,
         coverImageSrc: "/services/sites-institucionais.png",
         description:
-          "Mais do que presença online: seu site institucional é a prova da força da sua marca no digital. Ele mostra quem vocês são, expõe produtos, comunica propósito e evidencia como sua empresa soluciona as dores do cliente. Com páginas bem estruturadas e conteúdo pensado para o Google e para quem chega pela primeira vez, seu site se torna o cartão de visita que transmite credibilidade e gera impacto.",
+          "Seu cartão de visita digital: credibilidade, serviços claros e conteúdo pensado para o Google e para quem chega pela primeira vez.",
         cta: "Quero meu site institucional",
       },
       {
@@ -47,28 +47,28 @@ export const site = {
         icon: "system" as const,
         coverImageSrc: "/services/sistemas-web.png",
         description:
-          "Quando você precisa de uma ferramenta estratégica. Te entregamos um sistema. De e-commerce a agendamento, áreas exclusivas e integrações inteligentes, os sistemas web transformam sua presença digital em operação real. Acompanhe métricas do seu negócio, faça gestão de clientes, produtos e muito mais, sempre alinhado ao fluxo da sua empresa para gerar resultados de verdade.",
+          "Ferramentas sob medida — e-commerce, agendamento, áreas exclusivas e integrações alinhadas ao fluxo do seu negócio.",
         cta: "Quero meu sistema web",
       },
       {
         title: "Consultoria IA para negócios",
         icon: "code" as const,
         description:
-          "Inteligência artificial com direção: onde usar, como implementar e como medir resultado no seu negócio. Mapeamos oportunidades, definimos prioridades e colocamos IA para trabalhar em atendimento, conteúdo, processos e vendas, sempre com acompanhamento humano.",
+          "IA com direção: onde usar, como implementar e como medir resultado — com acompanhamento humano em cada etapa.",
         cta: "Quero consultoria em IA",
       },
       {
         title: "Pacotes Atômicos",
         icon: "chart" as const,
         description:
-          "Fazemos toda a configuração da infraestrutura e agentes de IA que fazem o trabalho pesado pela sua empresa. Uma série de páginas e estruturas implementadas no seu negócio, aumentando canais de venda, estabelecendo funis de venda e maximizando a presença digital.",
+          "Infraestrutura e agentes de IA prontos: funis, páginas e canais de venda para maximizar sua presença digital.",
         cta: "Quero o Pacote Atômico",
       },
       {
         title: "Vídeos comerciais",
         icon: "video" as const,
         description:
-          "Criamos vídeos diretos para atrair clientes, seja de forma orgânica ou paga. Vídeos explicativos, tutoriais ou vídeos de vendas que ajudam a converter melhor seu lead em cliente.",
+          "Vídeos para atrair e converter — explicativos, tutoriais ou de vendas, no orgânico ou no tráfego pago.",
         cta: "Quero vídeos comerciais",
       },
     ],
