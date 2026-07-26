@@ -11,6 +11,9 @@ import { ServiceCardIconSvg } from "@/components/ui/serviceCardIcons";
 import sistemasImage1 from "@/img sistemas/7.png";
 import sistemasImage2 from "@/img sistemas/8.png";
 import sistemasImage3 from "@/img sistemas/9.png";
+import consultoriaEmpresasImage from "@/img serviços/consultoria para empresas.png";
+import funilImage from "@/img serviços/funil.png";
+import videosMotionImage from "@/img serviços/videos motion.png";
 import caixaPrevisivelImage from "@/imagens porque gobime/caixa previsivel.png";
 import conversaDiretaImage from "@/imagens porque gobime/conversa direta.png";
 import escalaImage from "@/imagens porque gobime/escala.png";
@@ -51,19 +54,19 @@ const SYSTEMS_IMAGE_POOL = [
 ] satisfies readonly StaticImageData[];
 
 const AI_CONSULTING_IMAGE_POOL = [
-  caixaPrevisivelImage,
+  consultoriaEmpresasImage,
   resultadoRealImage,
   conversaDiretaImage,
 ] satisfies readonly StaticImageData[];
 
 const ATOMIC_PACKAGES_IMAGE_POOL = [
-  resultadoRealImage,
+  funilImage,
   escalaImage,
   caixaPrevisivelImage,
 ] satisfies readonly StaticImageData[];
 
 const COMMERCIAL_VIDEOS_IMAGE_POOL = [
-  conversaDiretaImage,
+  videosMotionImage,
   escalaImage,
   resultadoRealImage,
 ] satisfies readonly StaticImageData[];

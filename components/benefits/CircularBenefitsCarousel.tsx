@@ -17,10 +17,10 @@ import {
   type BenefitIconKey,
 } from "@/components/benefits/benefitCarouselIcons";
 import styles from "@/components/benefits/benefits-carousel.module.css";
-import caixaPrevisivelImage from "@/imagens porque gobime/caixa previsivel.png";
+import compraPeloCelularImage from "@/img icones 2/compra pelo celular.png";
+import dashboardLaptopImage from "@/img icones 2/Dashboard laptop.png";
+import escadaERitmoImage from "@/img icones 2/escada  e ritmo.png";
 import conversaDiretaImage from "@/imagens porque gobime/conversa direta.png";
-import escalaImage from "@/imagens porque gobime/escala.png";
-import resultadoRealImage from "@/imagens porque gobime/resultado real.png";
 import { cn } from "@/lib/cn";
 
 export type BenefitCarouselItem = {
@@ -46,10 +46,10 @@ type CircularBenefitsCarouselProps = {
 const DEFAULT_AUTOPLAY_MS = 9000;
 
 const benefitImagesById = {
-  1: caixaPrevisivelImage,
+  1: dashboardLaptopImage,
   2: conversaDiretaImage,
-  3: resultadoRealImage,
-  4: escalaImage,
+  3: compraPeloCelularImage,
+  4: escadaERitmoImage,
 } satisfies Record<number, StaticImageData>;
 
 function calculateGap(width: number) {

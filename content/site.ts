@@ -346,7 +346,7 @@ export const site = {
         icon: "wallet" as const,
         imageSrc: "/benefits/investimento-claro.jpg",
         imageAlt:
-          "Blueprint do fluxo: canais de entrada, centro de conversão no site e crescimento de capital.",
+          "Dashboard em laptop com métricas e painéis de investimento e crescimento.",
         imageFit: "contain" as const,
         imageTheme: "blueprint" as const,
       },
@@ -371,7 +371,7 @@ export const site = {
         icon: "target" as const,
         imageSrc: "/benefits/funil-converter.jpg",
         imageAlt:
-          "Ilustração do funil de vendas: atrair visitantes, interessar leads, converter clientes e fidelizar fãs.",
+          "Compra pelo celular: jornada de conversão até a ação no dispositivo móvel.",
         imageFit: "contain" as const,
       },
       {
@@ -383,7 +383,7 @@ export const site = {
         icon: "layers" as const,
         imageSrc: "/benefits/escalabilidade-ritmo.jpg",
         imageAlt:
-          "Ilustração de crescimento e dashboards em laptop, tablet e smartphone, representando escala gradual no digital.",
+          "Escada e ritmo: crescimento gradual no digital, no passo da sua empresa.",
         imageFit: "contain" as const,
       },
     ],
