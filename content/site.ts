@@ -7,7 +7,10 @@ export const site = {
     discord: "#",
     whatsapp:
       "https://wa.me/5581983398018?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Gobime%20e%20quero%20saber%20mais",
-    brief: "#contato",
+    brief: "/briefing",
+    briefSites: "/briefing-sites",
+    briefSistem: "/briefing-sistem",
+    briefIdVisual: "/briefing-idvisual",
     contact:
       "https://wa.me/5581983398018?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Gobime%20e%20quero%20saber%20mais",
   },

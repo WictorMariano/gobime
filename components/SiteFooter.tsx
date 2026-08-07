@@ -11,6 +11,10 @@ const footerNav = [
   { label: "Benefícios", href: "#beneficios" },
   { label: "Websites e Preço", href: "/websiteseprecos" },
   { label: "Pacotes Atômicos", href: "/pacotesatomicos" },
+  { label: "Planos", href: "/apresentacao" },
+  { label: "Briefing Sites", href: "/briefing-sites" },
+  { label: "Briefing Sistemas", href: "/briefing-sistem" },
+  { label: "Briefing ID Visual", href: "/briefing-idvisual" },
 ] as const;
 
 export function SiteFooter() {

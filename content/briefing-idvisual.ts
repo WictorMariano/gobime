@@ -1,0 +1,251 @@
+import {
+  briefingUiDefaults,
+  type BriefingConfig,
+} from "@/content/briefing";
+
+export const briefingIdVisualConfig = {
+  id: "idvisual",
+  storageKey: "gobime-briefing-idvisual-v1",
+  whatsappTitle: "Briefing Gobime — Identidade Visual",
+  whatsappIntro:
+    "Olá, vim pelo site da Gobime e enviei meu briefing de identidade visual:\n\n",
+  copy: {
+    ...briefingUiDefaults,
+    title: "Briefing de identidade visual",
+    subtitle:
+      "Perguntas curtas e objetivas para montarmos logo, cores, tipografia e a direção visual da sua marca.",
+  },
+  steps: [
+    {
+      id: "contato",
+      title: "Contato",
+      description: "Para a gente saber quem é você e como retornar.",
+      fields: [
+        {
+          id: "nome",
+          label: "Seu nome",
+          type: "text",
+          required: true,
+          placeholder: "Nome completo",
+        },
+        {
+          id: "email",
+          label: "E-mail",
+          type: "email",
+          required: true,
+          placeholder: "seu@email.com",
+        },
+        {
+          id: "whatsapp",
+          label: "WhatsApp",
+          type: "tel",
+          required: true,
+          placeholder: "(81) 99999-9999",
+        },
+        {
+          id: "marca",
+          label: "Nome da marca / negócio",
+          type: "text",
+          required: true,
+          placeholder: "Como a marca se chama",
+        },
+      ],
+    },
+    {
+      id: "negocio",
+      title: "O negócio",
+      description: "Contexto rápido para a identidade fazer sentido.",
+      fields: [
+        {
+          id: "o_que_faz",
+          label: "O que a empresa faz?",
+          type: "textarea",
+          required: true,
+          placeholder: "Descreva em poucas linhas",
+        },
+        {
+          id: "publico",
+          label: "Para quem a marca vende?",
+          type: "textarea",
+          required: true,
+          placeholder: "Público principal",
+        },
+        {
+          id: "diferencial",
+          label: "O que diferencia a marca da concorrência?",
+          type: "textarea",
+          required: true,
+          placeholder: "Seu diferencial",
+        },
+        {
+          id: "posicionamento_preco",
+          label: "Como a marca se posiciona?",
+          type: "select",
+          required: true,
+          options: [
+            { value: "acessivel", label: "Acessível" },
+            { value: "intermediaria", label: "Intermediária" },
+            { value: "premium", label: "Premium" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "personalidade",
+      title: "Personalidade",
+      description: "Como a marca deve parecer e ser sentida.",
+      fields: [
+        {
+          id: "tres_adjetivos",
+          label: "Se a marca fosse uma pessoa, quais 3 adjetivos a descrevem?",
+          type: "text",
+          required: true,
+          placeholder: "Ex.: clara, confiável, ousada",
+        },
+        {
+          id: "tom",
+          label: "Qual tom visual deseja?",
+          type: "select",
+          required: true,
+          options: [
+            { value: "seria", label: "Séria" },
+            { value: "acessivel", label: "Acessível" },
+            { value: "premium", label: "Premium" },
+            { value: "ousada", label: "Ousada" },
+            { value: "tecnica", label: "Técnica" },
+            { value: "acolhedora", label: "Acolhedora" },
+          ],
+        },
+        {
+          id: "sensacao",
+          label: "Qual sensação a identidade deve transmitir?",
+          hint: "Ex.: confiança, inovação, exclusividade, proximidade",
+          type: "textarea",
+          required: true,
+          placeholder: "A emoção principal da marca",
+        },
+      ],
+    },
+    {
+      id: "direcao",
+      title: "Direção visual",
+      description: "Preferências de estilo, cores e referências.",
+      fields: [
+        {
+          id: "estilo",
+          label: "Qual estilo visual combina mais com a marca?",
+          type: "select",
+          required: true,
+          options: [
+            { value: "minimalista", label: "Minimalista" },
+            { value: "classico", label: "Clássico" },
+            { value: "moderno", label: "Moderno" },
+            { value: "industrial", label: "Industrial" },
+            { value: "organico", label: "Orgânico" },
+            { value: "tech", label: "Tech" },
+          ],
+        },
+        {
+          id: "cores_gosta",
+          label: "Cores que você gosta ou já usa",
+          type: "textarea",
+          required: true,
+          placeholder: "Ex.: verde, preto, dourado…",
+        },
+        {
+          id: "cores_nao",
+          label: "Cores que você não quer",
+          type: "textarea",
+          placeholder: "Ex.: rosa, roxo…",
+        },
+        {
+          id: "referencias",
+          label: "2 a 4 referências visuais que você admira",
+          hint: "Marcas, sites ou Instagram — e o que gostou em cada uma",
+          type: "textarea",
+          required: true,
+          placeholder: "Links + o que te atraiu",
+        },
+        {
+          id: "concorrentes_evitar",
+          label: "Quais marcas do seu mercado você não quer parecer?",
+          type: "textarea",
+          placeholder: "Para evitar visual genérico do nicho",
+        },
+      ],
+    },
+    {
+      id: "aplicacoes",
+      title: "Aplicações",
+      description: "Onde a identidade vai viver no dia a dia.",
+      fields: [
+        {
+          id: "onde_aparece",
+          label: "Onde as pessoas mais vão ver a logo?",
+          hint: "Celular, fachada, uniforme, anúncio, embalagem…",
+          type: "textarea",
+          required: true,
+          placeholder: "Os usos mais importantes",
+        },
+        {
+          id: "ja_tem_logo",
+          label: "Já tem logo?",
+          type: "select",
+          required: true,
+          options: [
+            { value: "nao", label: "Não — preciso criar do zero" },
+            { value: "sim-manter", label: "Sim — quero manter e evoluir" },
+            { value: "sim-refazer", label: "Sim — mas quero refazer" },
+          ],
+        },
+        {
+          id: "entregaveis",
+          label: "O que você precisa nesta etapa?",
+          hint: "Ex.: logo, paleta, tipografia, manual básico, templates para redes",
+          type: "textarea",
+          required: true,
+          placeholder: "Liste os entregáveis desejados",
+        },
+        {
+          id: "nome_slogan",
+          label: "O nome da marca é definitivo? Tem slogan?",
+          type: "textarea",
+          required: true,
+          placeholder: "Nome definitivo e slogan (se houver)",
+        },
+      ],
+    },
+    {
+      id: "restricoes",
+      title: "Restrições & prazo",
+      description: "Limites e datas para não errar o caminho.",
+      fields: [
+        {
+          id: "nao_pode",
+          label: "Algo que não pode aparecer na identidade?",
+          hint: "Símbolos, estilos ou semelhança com concorrente",
+          type: "textarea",
+          placeholder: "Opcional",
+        },
+        {
+          id: "ja_odiou",
+          label: "Já teve logo/marca que odiou? O que incomodava?",
+          type: "textarea",
+          placeholder: "Ajuda a não repetir o erro",
+        },
+        {
+          id: "prazo",
+          label: "Há prazo ou data importante?",
+          type: "text",
+          placeholder: "Ex.: lançamento em 30 dias",
+        },
+        {
+          id: "algo_mais",
+          label: "Algo mais importante para a gente saber?",
+          type: "textarea",
+          placeholder: "Contexto extra",
+        },
+      ],
+    },
+  ],
+} as const satisfies BriefingConfig;
