@@ -11,6 +11,20 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return {
+      afterFiles: [
+        {
+          source: "/p/:slug",
+          destination: "/p/:slug/index.html",
+        },
+        {
+          source: "/p/:slug/",
+          destination: "/p/:slug/index.html",
+        },
+      ],
+    };
+  },
   images: {
     remotePatterns: [
       {
