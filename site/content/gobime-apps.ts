@@ -1,0 +1,55 @@
+export const gobimeApps = {
+  title: "Plataformas e apps prontos para o seu negócio.",
+  intro:
+    "Sistemas e aplicativos da Gobime para rotinas reais: beleza, atendimento comercial, gastronomia, conteúdo e o setor automotivo. Você contrata a solução pronta, personaliza o que precisar ou pede um sistema do zero.",
+  items: [
+    {
+      id: "clickepico",
+      name: "Click Épico",
+      description: "Sistema para salão de beleza, barbearias, studios e clínicas de estética.",
+      href: "https://clickepico.site",
+      image: "/images/apps-gobime/click-epico.png",
+      status: "Disponível",
+    },
+    {
+      id: "teseu",
+      name: "Teseu.space",
+      description: "Gestão de atendimento para o seu time comercial, com IA integrada.",
+      href: "https://teseu.space",
+      image: "/images/apps-gobime/teseu-space.png",
+      status: "Disponível",
+    },
+    {
+      id: "ordemflux",
+      name: "Ordem Flux",
+      description: "Plataforma de pedidos online para restaurantes, delivery e negócios gastronômicos.",
+      href: "https://wa.me/5581983398018?text=Ol%C3%A1%2C%20quero%20conhecer%20o%20Ordem%20Flux.",
+      image: "/images/apps-gobime/ordem-flux.png",
+      status: "Disponível",
+    },
+    {
+      id: "baseepica",
+      name: "Base Épica",
+      description: "Sistema de criação de conteúdo automatizado com inteligência artificial.",
+      href: "https://wa.me/5581983398018?text=Ol%C3%A1%2C%20quero%20conhecer%20a%20Base%20%C3%89pica.",
+      image: "/images/apps-gobime/base-epica.png",
+      status: "Disponível",
+    },
+    {
+      id: "automotors",
+      name: "AutoMotors Bazar",
+      description: "Plataforma para concessionárias e negócios automotivos, com catálogo de veículos.",
+      href: "https://wa.me/5581983398018?text=Ol%C3%A1%2C%20quero%20conhecer%20o%20AutoMotors%20Bazar.",
+      image: "/images/apps-gobime/automotors-bazar.png",
+      status: "Disponível",
+    },
+    {
+      id: "promeika",
+      name: "ProMeka",
+      description: "Sistema de gestão para oficinas e mecânicos autônomos.",
+      href: "",
+      image: "/images/apps-gobime/promeika.png",
+      status: "Em breve",
+    },
+  ],
+} as const;

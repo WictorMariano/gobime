@@ -1,0 +1,14 @@
+// Illustrative copy awaiting actual statements from each client.
+export const clientTestimonialExamples = [
+  { author: 'Agência Machado', file: 'agencia-machado', highlight: 'Uma presença à altura da marca', quote: 'Queríamos apresentar nosso trabalho com clareza e personalidade. A proposta traduz esse cuidado em cada detalhe da experiência.' },
+  { author: 'Aura Labs', file: 'aura-labs', highlight: 'Ideias que ganham forma', quote: 'Uma boa ideia precisa de uma experiência que ajude as pessoas a entendê-la. É essa conexão entre design e tecnologia que buscamos.' },
+  { author: 'Bcripto', file: 'bcripto', highlight: 'Clareza para um universo complexo', quote: 'Nossa apresentação precisa tornar informações técnicas mais acessíveis. Uma estrutura bem pensada facilita a descoberta do que oferecemos.' },
+  { author: 'Caminho Soberano', file: 'caminho-soberano', highlight: 'Identidade em cada ponto de contato', quote: 'Queríamos que nossa presença digital tivesse a mesma personalidade do nosso projeto. Uma comunicação coerente faz toda a diferença.' },
+  { author: 'Catarina', file: 'catarina', highlight: 'Uma experiência que acolhe', quote: 'A primeira visita precisa ser simples e agradável. Valorizamos uma apresentação que aproxima as pessoas e facilita o próximo passo.' },
+  { author: 'Compra Far', file: 'compra-far', highlight: 'Mais facilidade para conhecer a oferta', quote: 'Uma navegação clara ajuda o cliente a encontrar o que procura. Queríamos unir praticidade, informação e a identidade da nossa marca.' },
+  { author: 'Amaral Carneiro', file: 'amaral-carneiro', highlight: 'Cuidado na apresentação', quote: 'Nossa presença digital precisa transmitir o cuidado com que trabalhamos. O equilíbrio entre conteúdo e visual é essencial para isso.' },
+  { author: 'Fábio Ótica', file: 'fabiio-otica', highlight: 'O cuidado também aparece no digital', quote: 'Queríamos apresentar nossa ótica de um jeito próximo e profissional. Uma experiência bonita precisa também facilitar o contato.' },
+  { author: 'Maxz Frame', file: 'maxz-frame', highlight: 'Uma vitrine com personalidade', quote: 'Os produtos merecem espaço para aparecer bem. Nossa ideia é uma vitrine digital que valorize cada detalhe e simplifique a escolha.' },
+  { author: 'Nube Smart', file: 'nube-smart', highlight: 'Tecnologia com uma mensagem clara', quote: 'Queríamos explicar nossas soluções sem complicar a conversa. Uma apresentação organizada ajuda a conectar a tecnologia às necessidades do cliente.' },
+  { author: 'Verssato Móveis', file: 'verssato-moveis', highlight: 'Design que valoriza cada ambiente', quote: 'A qualidade dos móveis precisa aparecer desde a primeira imagem. Buscamos uma presença digital que valorize os materiais, os espaços e a nossa identidade.' },
+].map(({ file, ...item }) => ({ ...item, role: 'Depoimento fictício para demonstração', logoSrc: `/images/client-logos/${file}.png`, logoFit: 'cover' as const }));

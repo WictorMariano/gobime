@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gobime — Site e CRM
 
-## Getting Started
+O site público e o CRM agora são executados neste projeto. Acesse `/` para o site, `/login` para entrar e `/crm/briefings` para analisar os formulários recebidos. O [guia da integração](../docs/INTEGRACAO-SITE-CRM.md) contém as páginas preservadas, o teste local e as instruções de implantação.
 
-First, run the development server:
+Plataforma privada de gestão comercial e operacional da Gobime. Reúne prospecção, leads, clientes, vendas, projetos, financeiro, agenda, estrutura digital e biblioteca de copywriting.
 
-```bash
+## Execução
+
+Requer Node.js 24 LTS e npm.
+
+```sh
+npm ci
+npm run db:local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm test
+npm run test:ui
+npm run typecheck
+npm run lint
+npm run build
+npm run test:integration
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Dados e acesso
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+A aplicação usa D1 para registros e R2 para anexos. Na execução local, os dados ativos ficam em `.wrangler/state`. O primeiro acesso em `/login` permite criar o único administrador no servidor de desenvolvimento local. Em produção, essa configuração exige um segredo no servidor. As rotas administrativas exigem autenticação; as páginas públicas e o recebimento de briefings permitem visitantes anônimos. No endereço Sites, o acesso continua privado e usa a conta do proprietário já autorizada. Em uma hospedagem pública própria, use o login por senha e mantenha GOBIME_TRUST_SITES_AUTH desativado.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+A antiga base SQLite permanece em `data/gobime.sqlite` como cópia local e não entra no pacote online. O servidor hospedado aplica as mesmas regras de domínio e usa revisão otimista e chaves de idempotência para evitar duplicações.
 
-## Learn More
+## Fluxos principais
 
-To learn more about Next.js, take a look at the following resources:
+- Um lead pode receber oportunidades e interações sem perder seu histórico ao virar cliente.
+- Fechar uma oportunidade cria venda, parcelas, tarefas e projeto no Kanban em uma única operação.
+- Vendas aceitam recorrência mensal; o MRR soma apenas contratos recorrentes ativos.
+- Recebimentos aceitam baixa detalhada, parcial e uma baixa rápida do saldo total por Pix.
+- Projetos passam por sete etapas e respeitam contrato, entrada, aprovações e tarefas obrigatórias.
+- A Agenda salva reuniões ligadas a leads ou clientes e abre um evento preenchido no Google Agenda.
+- A área Copywriting mantém scripts editáveis, personalização por negócio e prompts prontos.
+- Perfis de Instagram abrem pelo cadastro do lead; a conexão futura com a API da Meta está indicada nas configurações e dependerá de credenciais OAuth da Gobime.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Validação
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+As regras comerciais e financeiras têm testes automatizados. Os testes de interface cobrem abertura e fechamento repetido de janelas, troca entre ficha e edição, movimentação de projetos e temas claro/escuro. O build hospedado gera um Worker compatível com a infraestrutura do Sites, junto com a migração do banco.
 
-## Deploy on Vercel
+## Revisão do painel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+O workspace usa superfícies neutras nos temas claro e escuro. A visão geral permite selecionar o mês financeiro e o intervalo do gráfico; os indicadores operacionais mostram a situação atual. Prospecção usa uma fila comum ao painel e às notificações, sem duplicar contatos entre cadência e acompanhamento. Vendas mostram recebimentos líquidos, parcelas acionáveis e o andamento do contrato, produção e entrega. Projetos entregues mostram 100%, mesmo sem checklist.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+A integração valida os três tipos de briefing, autenticação, consentimento, reenvio, conflitos de edição e envios simultâneos. Os testes usam dados fictícios em um banco temporário separado do workspace do proprietário.

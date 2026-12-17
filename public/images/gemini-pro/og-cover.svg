@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#F8FAFC"/>
+  <rect x="72" y="72" width="1056" height="486" rx="36" fill="#111827"/>
+  <text x="110" y="190" fill="#93C5FD" font-size="28" font-family="Arial, sans-serif">Gemini Pro + Masterclass</text>
+  <text x="110" y="280" fill="#fff" font-size="54" font-family="Arial, sans-serif">18 meses de IA por R$ 98</text>
+  <text x="110" y="350" fill="#CBD5E1" font-size="28" font-family="Arial, sans-serif">Pagamento único. Acesso + treinamento.</text>
+  <circle cx="980" cy="250" r="70" fill="url(#g)"/>
+  <defs>
+    <radialGradient id="g" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(950 220) rotate(28) scale(140)">
+      <stop stop-color="#9168C0"/>
+      <stop offset="1" stop-color="#1BA1E3"/>
+    </radialGradient>
+  </defs>
+</svg>

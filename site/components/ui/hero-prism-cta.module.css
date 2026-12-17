@@ -1,0 +1,84 @@
+.wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.halo {
+  position: absolute;
+  inset: -6px;
+  border-radius: 14px;
+  z-index: 0;
+  pointer-events: none;
+  background: conic-gradient(
+    #00000000 75deg,
+    #60f840,
+    #a9efa0,
+    #39b966,
+    #60f840,
+    #00000000 285deg
+  );
+  filter: blur(12px);
+  opacity: 0.55;
+  transition:
+    transform 0.15s ease,
+    opacity 0.3s ease;
+}
+
+.wrap:hover .halo {
+  opacity: 0.8;
+}
+
+.wrap:active .halo {
+  opacity: 0.6;
+  transform: translateY(1px);
+}
+
+.btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #0d1411;
+  cursor: pointer;
+  text-decoration: none;
+  background: linear-gradient(110deg, #a9efa0, #60f840);
+  box-shadow:
+    inset 0 1px 0 #ffffffa9,
+    0 8px 24px rgba(13, 20, 17, 0.3);
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.btn:hover {
+  filter: brightness(1.03);
+}
+
+.wrap:active .btn {
+  box-shadow:
+    inset 0 1px 0 #ffffffa9,
+    0 3px 12px rgba(13, 20, 17, 0.3);
+  transform: translateY(2px);
+}
+
+.icon {
+  flex-shrink: 0;
+  color: #0d1411;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halo,
+  .btn {
+    transition: none;
+  }
+
+  .wrap:active .btn { transform: none; }
+}
