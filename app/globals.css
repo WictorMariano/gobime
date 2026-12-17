@@ -1303,6 +1303,98 @@
   margin: 20px 0 0;
   min-height: 150px;
 }
+.sales-script-group {
+  margin-top: 28px;
+}
+.sales-script-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.sales-script-group-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+.sales-script-group-head small {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.sales-script-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.sales-script-card {
+  --script-accent: var(--text-success);
+  display: grid;
+  align-content: start;
+  gap: 0;
+  min-width: 0;
+  padding: 20px 20px 16px;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--script-accent);
+  border-radius: 12px;
+  background: var(--card);
+}
+.sales-script-card[data-color='green'] { --script-accent: var(--text-success); }
+.sales-script-card[data-color='blue'] { --script-accent: var(--text-blue); }
+.sales-script-card[data-color='amber'] { --script-accent: var(--text-warning); }
+.sales-script-card[data-color='rose'] { --script-accent: #d4677a; }
+.sales-script-card[data-color='purple'] { --script-accent: var(--text-purple); }
+.sales-script-card[data-color='slate'] { --script-accent: var(--muted-foreground); }
+.sales-script-card h3 {
+  margin: 12px 0 6px;
+  font-size: 17px;
+  font-weight: 560;
+  letter-spacing: -0.3px;
+  line-height: 1.25;
+}
+.sales-script-meta,
+.sales-script-tip,
+.sales-script-media {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.sales-script-tip {
+  margin-top: 8px;
+}
+.sales-script-media {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--script-accent);
+  font-weight: 550;
+}
+.sales-script-body {
+  margin: 16px 0 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 92px;
+}
+.sales-script-body mark {
+  padding: 0 3px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--script-accent) 22%, transparent);
+  color: inherit;
+  font-weight: 600;
+}
+.sales-script-card .card-bottom-links {
+  margin-top: 16px;
+}
 .settings-stack {
   display: flex;
   flex-direction: column;
@@ -1489,7 +1581,8 @@
 @media (max-width: 767px) {
   .lead-grid,
   .sales-grid,
-  .template-grid {
+  .template-grid,
+  .sales-script-grid {
     grid-template-columns: 1fr;
   }
   .metric-grid.three {

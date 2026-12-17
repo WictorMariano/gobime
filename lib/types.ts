@@ -112,7 +112,8 @@ export interface Company {
   createdAt: string;
 }
 export interface Opportunity {
-  origin?: 'prospecting' | 'direct';
+  prospectingArchivedAt?: string;
+  origin?: 'prospecting' | 'direct' | 'maps';
   id: string;
   companyId: string;
   title: string;
@@ -127,6 +128,8 @@ export interface Opportunity {
   createdAt: string;
 }
 export interface Sale {
+  recurringEndedAt?: string;
+  recurringEndReason?: string;
   initialCoversRecurring?: boolean;
   deletedAt?: string;
   baseValue?: number;
@@ -202,6 +205,8 @@ export interface Invoice {
   cancelled: boolean;
 }
 export interface Expense {
+  fixedExpenseId?: string;
+  competence?: string;
   deletedAt?: string;
   id: string;
   title: string;
@@ -258,6 +263,33 @@ export interface MessageTemplate {
   niche: string;
   body: string;
 }
+export const SALES_SCRIPT_COLORS = [
+  'green',
+  'blue',
+  'amber',
+  'rose',
+  'purple',
+  'slate',
+] as const;
+export type SalesScriptColor = (typeof SALES_SCRIPT_COLORS)[number];
+export type SalesScriptMethod = 'Mockup' | 'Consultivo';
+export type SalesScriptSource = 'catalog' | 'custom';
+export interface SalesScript {
+  id: string;
+  method: SalesScriptMethod;
+  phase: string;
+  stage: number;
+  title: string;
+  whenToUse: string;
+  trigger: string;
+  tip: string;
+  media: string;
+  variables: string[];
+  body: string;
+  color: SalesScriptColor;
+  source: SalesScriptSource;
+  deletedAt?: string;
+}
 export interface AuditEvent {
   id: string;
   date: string;
@@ -275,6 +307,12 @@ export interface Attachment {
   date: string;
 }
 export interface Settings {
+  profileEmail?: string;
+  profilePhone?: string;
+  companyDocument?: string;
+  companyWebsite?: string;
+  profilePhotoKey?: string;
+  calendarId?: string;
   companyName: string;
   owner: string;
   dailyGoal: number;
@@ -332,6 +370,7 @@ export interface PortfolioEntry {
   completedAt: string;
 }
 export interface AppState {
+  fixedExpenses: import('./recurring-expenses.ts').FixedExpense[];
   internalColumns: { id: string; name: string; completed: boolean }[];
   internalTags: { id: string; name: string; color: string }[];
   schemaVersion: 2;
@@ -348,6 +387,7 @@ export interface AppState {
   interactions: Interaction[];
   structure: StructureItem[];
   templates: MessageTemplate[];
+  salesScripts: SalesScript[];
   audit: AuditEvent[];
   attachments: Attachment[];
   meetings: Meeting[];

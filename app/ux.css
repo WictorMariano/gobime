@@ -654,6 +654,14 @@ small {
   background: var(--muted);
   color: var(--muted-foreground);
 }
+.tone-rose {
+  background: color-mix(in srgb, #d4677a 18%, var(--card));
+  color: #c45b6d;
+}
+.tone-slate {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
 .panel,
 .metric,
 .lead-card,

@@ -2,9 +2,12 @@ import { notFound, permanentRedirect } from 'next/navigation';
 const sections = [
   'visao-geral',
   'prospeccao',
+  'captacao',
+  'captacao-mapa',
   'leads',
   'clientes',
   'vendas',
+  'scripts-venda',
   'projetos',
   'projetos-pessoais',
   'orcamentos',

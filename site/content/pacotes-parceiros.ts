@@ -1,5 +1,5 @@
 export const pacotesParceirosPage = {
-  title: "GOBIME — Estruturas e Funis Digitais para Parceiros",
+  title: "GOBIME. Estruturas e Funis Digitais para Parceiros",
   intro:
     "A Gobime não desenvolve apenas páginas isoladas, mas sim estruturas completas de conversão, monetização e aquisição digital.",
   goals: [

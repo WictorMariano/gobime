@@ -49,7 +49,9 @@ import {
   ChevronRight,
   Columns3,
   LayoutDashboard,
+  MapPin,
   LoaderCircle,
+  MessageCircle,
   MessagesSquare,
   Plus,
   RefreshCw,
@@ -64,7 +66,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useReducer } from 'react';
+import { useEffect, useId, useReducer, useState } from 'react';
 import type { PageActions } from './crm/actions';
 import { CalendarWorkspace } from './crm/calendar';
 import { Directory, Prospecting, Sales } from './crm/commercial';
@@ -89,13 +91,25 @@ import { ThemeToggle } from './crm/theme';
 import { Btn, Nothing } from './crm/ui';
 import { useWorkspace } from './crm/workspace';
 import { Briefings } from './crm/briefings';
+import { SalesScripts } from './crm/sales-scripts';
+import { MapsCapture } from './crm/maps-capture';
+import { RecurrenceStopForm } from './crm/recurrence-stop';
+import { CashReconciliationForm } from './crm/cash-reconciliation';
+import { FinancialContextActions } from './crm/financial-context-actions';
+import { ProfileAvatar } from './crm/profile';
+const mapsNavigation = [
+  ['captacao', 'Painel de captação', LayoutDashboard],
+  ['captacao-mapa', 'Mapa', MapPin],
+] as const;
 const navigation = [
   ['visao-geral', 'Visão geral', LayoutDashboard],
   ['briefings', 'Briefings', MessagesSquare],
-  ['prospeccao', 'Prospecção', Target],
+  ['prospeccao', 'Prospecção redes', Target],
+  ...mapsNavigation,
   ['leads', 'Leads', UserRoundSearch],
   ['clientes', 'Clientes', Users],
   ['vendas', 'Vendas', BriefcaseBusiness],
+  ['scripts-venda', 'Scripts de venda', MessageCircle],
   ['projetos', 'Projetos', Columns3],
   ['financeiro', 'Financeiro', Wallet],
   ['agenda', 'Agenda', CalendarDays],
@@ -107,6 +121,7 @@ const navigation = [
   ['configuracoes', 'Configurações', Settings2],
 ] as const;
 const descriptions: Record<string, [string, string]> = {
+  captacao: ['Painel de captação', 'Encontre negócios no Google Maps e leve os contatos certos para seus leads.'],
   briefings: [
     'Briefings dos clientes',
     'As respostas do site, prontas para sua análise.',
@@ -128,8 +143,8 @@ const descriptions: Record<string, [string, string]> = {
     'Acompanhe os números. Foque no seu próximo passo.',
   ],
   prospeccao: [
-    'Boas conversas. Novos negócios.',
-    'Sua rotina comercial, do primeiro contato ao fechamento.',
+    'Prospecção nas redes sociais',
+    'Registre abordagens feitas no Instagram, X e outras redes. Acompanhe conversas e próximos passos.',
   ],
   leads: [
     'Meus leads',
@@ -142,6 +157,10 @@ const descriptions: Record<string, [string, string]> = {
   vendas: [
     'Negócios que viraram realidade',
     'Contratos, valores e entregas conectados ao seu próximo crescimento.',
+  ],
+  'scripts-venda': [
+    'Scripts prontos para o WhatsApp',
+    'Copie, personalize e envie. Organize por etapa e grave as variações que funcionam.',
   ],
   projetos: [
     'Projetos em movimento',
@@ -169,6 +188,8 @@ const descriptions: Record<string, [string, string]> = {
   ],
 };
 const modalTitles: Record<string, string> = {
+  'recurrence-stop': 'Encerrar recorrência',
+  'cash-reconcile': 'Conciliar ferramentas e retiradas pessoais',
   metric: 'Composição do indicador',
   'payment-edit': 'Editar movimentação',
   'invoice-edit': 'Editar cobrança',
@@ -195,6 +216,7 @@ const modalTitles: Record<string, string> = {
   expense: 'Nova despesa',
   structure: 'Revisar estrutura',
   template: 'Modelo de abordagem',
+  'sales-script': 'Script de venda',
   reverse: 'Estornar movimentação',
   reschedule: 'Reagendar vencimento',
   'cancel-sale': 'Cancelar venda',
@@ -204,7 +226,42 @@ const modalTitles: Record<string, string> = {
   meeting: 'Agendar compromisso',
   recurrence: 'Receita recorrente',
 };
+function MapsNavigationGroup({ section }: { section: string }) {
+  const active = section === 'captacao' || section === 'captacao-mapa';
+  const [expanded, setExpanded] = useState(active);
+  const submenuId = useId();
+  return (
+    <div className="maps-nav-group">
+      <button
+        type="button"
+        className="nav-link maps-nav-trigger"
+        data-active={active || undefined}
+        aria-expanded={expanded}
+        aria-controls={submenuId}
+        onClick={() => setExpanded((value) => !value)}
+      >
+        <MapPin aria-hidden="true" />
+        <span>Captação no Maps</span>
+        <ChevronDown aria-hidden="true" className="maps-nav-chevron" />
+      </button>
+      <div id={submenuId} className="maps-subnav" hidden={!expanded}>
+        {mapsNavigation.map(([key, name]) => (
+          <Link
+            key={key}
+            href={'/crm/' + key}
+            aria-current={section === key ? 'page' : undefined}
+            className={'nav-link maps-subnav-link' + (section === key ? ' active' : '')}
+          >
+            {name}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
 export default function Gobime({ section }: { section: string }) {
+  const isMaps = section === 'captacao' || section === 'captacao-mapa';
+  const isMap = section === 'captacao-mapa';
   const {
     snapshot,
     busy,
@@ -273,7 +330,9 @@ export default function Gobime({ section }: { section: string }) {
     ) || [];
   const invoices =
     s?.invoices.filter((i) => i.dueDate <= today() && balance(s, i) > 0) || [];
-  const noticeCount = due.length + lateProjects.length + invoices.length;
+  const expenses = s?.expenses.filter((item) => item.dueDate <= today() && balance(s, item) > 0) || [];
+  const overdueCount = due.filter(item => item.nextDate < today()).length + lateProjects.filter(item => item.dueDate < today()).length + invoices.filter(item => item.dueDate < today()).length + expenses.filter(item => item.dueDate < today()).length;
+  const noticeCount = due.length + lateProjects.length + invoices.length + expenses.length;
   const open: PageActions['open'] = (target) => {
       clearMutationError();
       dispatchOverlay({ type: 'show', target: { type: 'form', target } });
@@ -290,6 +349,12 @@ export default function Gobime({ section }: { section: string }) {
       o = s.opportunities.find((x) => x.id === id),
       p = s.projects.find((x) => x.id === id);
     switch (modal.kind) {
+      case 'recurrence-stop': {
+        const sale = s.sales.find(item => item.id === id);
+        return sale && <RecurrenceStopForm sale={sale} onClose={onClose} />;
+      }
+      case 'cash-reconcile':
+        return <CashReconciliationForm onClose={onClose} />;
       case 'internal-card':
         return (
           <InternalCardForm
@@ -326,7 +391,7 @@ export default function Gobime({ section }: { section: string }) {
       case 'payment-edit':
       case 'invoice-edit':
       case 'expense-edit':
-        return <FinancialEditForm id={id} entity={modal.kind === 'payment-edit' ? 'payment' : modal.kind === 'invoice-edit' ? 'invoice' : 'expense'} onClose={onClose} />;
+        return <><FinancialEditForm id={id} entity={modal.kind === 'payment-edit' ? 'payment' : modal.kind === 'invoice-edit' ? 'invoice' : 'expense'} onClose={onClose} /><FinancialContextActions id={id} entity={modal.kind === 'payment-edit' ? 'payment' : modal.kind === 'invoice-edit' ? 'invoice' : 'expense'} open={open} /></>;
       case 'financial-delete':
         return <FinancialDeleteForm id={id} entity={modal.entity || 'payment'} onClose={onClose} />;
       case 'personal':
@@ -451,6 +516,13 @@ export default function Gobime({ section }: { section: string }) {
             onClose={onClose}
           />
         );
+      case 'sales-script':
+        return (
+          <Forms.SalesScriptForm
+            script={s.salesScripts.find((x) => x.id === id)}
+            onClose={onClose}
+          />
+        );
       case 'meeting':
         return (
           <Forms.MeetingForm
@@ -485,17 +557,17 @@ export default function Gobime({ section }: { section: string }) {
             gobime<em>.</em>
           </Link>
           <Link href="/crm/configuracoes" className="workspace-switch">
-            <span className="workspace-logo">
-              <BrandSymbol />
-            </span>
+            <ProfileAvatar name={s?.settings.owner || 'Gestor Gobime'} photoKey={s?.settings.profilePhotoKey} size={38} />
             <div>
-              {s?.settings.companyName || 'Gobime Studio'}
-              <small>Seu espaço de trabalho</small>
+              {s?.settings.owner || 'Gestor Gobime'}
+              <small>{s?.settings.companyName || 'Gobime Studio'} · Seu espaço</small>
             </div>
             <ChevronDown size={14} className="ml-auto muted" />
           </Link>
           <div className="nav-label">WORKSPACE</div>
-          {navigation.slice(0, 9).map(([key, name, Icon]) => (
+          {navigation.filter(([key]) => !['captacao-mapa', 'projetos-pessoais', 'orcamentos', 'portfolio', 'estrutura', 'copywriting', 'configuracoes'].includes(key)).map(([key, name, Icon]) => key === 'captacao' ? (
+            <MapsNavigationGroup key={'maps-' + section} section={section} />
+          ) : (
             <Link
               key={key}
               href={key === 'visao-geral' ? '/crm' : '/crm/' + key}
@@ -510,7 +582,7 @@ export default function Gobime({ section }: { section: string }) {
             </Link>
           ))}
           <div className="nav-label mt-5">ORGANIZAÇÃO</div>
-          {navigation.slice(9).map(([key, name, Icon]) => (
+          {navigation.filter(([key]) => ['projetos-pessoais', 'orcamentos', 'portfolio', 'estrutura', 'copywriting', 'configuracoes'].includes(key)).map(([key, name, Icon]) => (
             <Link
               key={key}
               href={'/crm/' + key}
@@ -535,7 +607,7 @@ export default function Gobime({ section }: { section: string }) {
               Seu próximo cliente começa com uma conversa.
             </div>
             <Link href="/crm/configuracoes" className="profile">
-              <span className="avatar">{s?.settings.owner[0] || 'G'}</span>
+              <ProfileAvatar name={s?.settings.owner || 'Gestor Gobime'} photoKey={s?.settings.profilePhotoKey} size={32} />
               <div>
                 {s?.settings.owner || 'Gestor Gobime'}
                 <small>Administrador</small>
@@ -545,12 +617,13 @@ export default function Gobime({ section }: { section: string }) {
           </div>
         </SidebarContent>
       </Sidebar>
-      <main className="app-main">
+      <main className={'app-main' + (isMap ? ' maps-main' : '')}>
         <header className="topbar">
           <div className="breadcrumb">
             <SidebarTrigger className="mobile-trigger" />
             <span>Workspace</span>
             <ChevronRight size={14} />
+            {isMaps && <><span>Captação no Maps</span><ChevronRight size={14} /></>}
             <b>{navigation.find((x) => x[0] === section)?.[1]}</b>
           </div>
           <div className="top-actions">
@@ -563,11 +636,12 @@ export default function Gobime({ section }: { section: string }) {
             <span className="top-divider" />
             <button
               className="icon-button notification-button"
-              aria-label={`Notificações: ${noticeCount} pendências`}
+              aria-label={`Notificações: ${noticeCount} pendências${overdueCount ? `, ${overdueCount} atrasadas` : ''}`}
+              data-overdue={overdueCount > 0 ? 'true' : undefined}
               onClick={() => setNotifications(true)}
             >
               <Bell size={19} />
-              {noticeCount > 0 && <i />}
+              {noticeCount > 0 && <span className={'attention-count' + (overdueCount ? ' overdue' : '')} aria-hidden="true">{noticeCount > 99 ? '99+' : noticeCount}</span>}
             </button>
             <Link
               href="/crm/configuracoes"
@@ -575,12 +649,15 @@ export default function Gobime({ section }: { section: string }) {
               style={{ width: 32, height: 32 }}
               aria-label="Minha conta"
             >
-              {s?.settings.owner[0] || 'G'}
+              <ProfileAvatar name={s?.settings.owner || 'Gestor Gobime'} photoKey={s?.settings.profilePhotoKey} size={32} />
             </Link>
           </div>
         </header>
-        <div className="workspace-body">
-          <div className="page-intro">
+        <div
+          className={'workspace-body' + (isMap ? ' maps-workspace' : '')}
+          data-maps-view={isMaps ? (isMap ? 'map' : 'panel') : undefined}
+        >
+          {!isMap && <div className="page-intro">
             <div>
               <p className="eyebrow">SUA EMPRESA, EM MOVIMENTO</p>
               <h1>
@@ -595,8 +672,10 @@ export default function Gobime({ section }: { section: string }) {
                 'projetos-pessoais',
                 'configuracoes',
                 'briefings',
+                'captacao',
                 'estrutura',
                 'copywriting',
+                'scripts-venda',
                 'orcamentos',
               ].includes(section) && (
                 <Btn
@@ -635,7 +714,7 @@ export default function Gobime({ section }: { section: string }) {
                 </Btn>
               )}
             </div>
-          </div>
+          </div>}
           {error && (
             <div className="notice warning" role="alert">
               <span>{error}</span>
@@ -664,6 +743,7 @@ export default function Gobime({ section }: { section: string }) {
           ) : (
             <>
               {section === 'briefings' && <Briefings />}
+              {isMaps && <MapsCapture view={isMap ? 'map' : 'panel'} />}
               {section === 'visao-geral' && <Dashboard {...actions} />}{' '}
               {section === 'prospeccao' && <Prospecting {...actions} />}{' '}
               {(section === 'leads' || section === 'clientes') && (
@@ -674,6 +754,7 @@ export default function Gobime({ section }: { section: string }) {
                 />
               )}{' '}
               {section === 'vendas' && <Sales {...actions} />}{' '}
+              {section === 'scripts-venda' && <SalesScripts {...actions} />}{' '}
               {section === 'projetos' && <Projects {...actions} />}{' '}
               {section === 'projetos-pessoais' && (
                 <InternalProjects {...actions} />
@@ -687,7 +768,7 @@ export default function Gobime({ section }: { section: string }) {
                 <Templates {...actions} />
               )}{' '}
               {section === 'configuracoes' && <Settings />}
-              <div className="footer-line">
+              {!isMap && <div className="footer-line">
                 <span>
                   <Activity size={13} />
                   {busy
@@ -704,7 +785,7 @@ export default function Gobime({ section }: { section: string }) {
                         ? 'Salvo na nuvem'
                         : 'Conectado ao Supabase'}
                 </span>
-              </div>
+              </div>}
             </>
           )}
         </div>
@@ -798,6 +879,7 @@ export default function Gobime({ section }: { section: string }) {
             </SheetDescription>
           </SheetHeader>
           <div className="sheet-body">
+            {overdueCount > 0 && <p className="attention-summary" role="status">{overdueCount} pendências atrasadas precisam da sua atenção.</p>}
             {due.map((o) => (
               <button
                 className="notification-item"
@@ -855,6 +937,9 @@ export default function Gobime({ section }: { section: string }) {
                 </span>
               </button>
             ))}
+            {expenses.map(expense => <button className="notification-item" key={'expense:' + expense.id} onClick={() => { setNotifications(false); open({ kind: 'expense-payment', id: expense.id }); }}>
+              <Wallet size={18} /><span><strong>{expense.title}</strong><small>Despesa {expense.dueDate < today() ? 'atrasada' : 'vence hoje'} · {fmtDate(expense.dueDate)}</small></span>
+            </button>)}
             {!noticeCount && (
               <Nothing
                 title="Tudo em dia."
@@ -879,6 +964,7 @@ export default function Gobime({ section }: { section: string }) {
               {navigation.map(([key, name, Icon]) => (
                 <CommandItem
                   key={key}
+                  value={(key === 'captacao' || key === 'captacao-mapa' ? 'Captação no Maps ' : '') + name}
                   onSelect={() => {
                     setSearch(false);
                     router.push(key === 'visao-geral' ? '/crm' : '/crm/' + key);

@@ -63,6 +63,14 @@
   object-position: 32% 42%;
 }
 
+.cardImageFitContain {
+  object-fit: contain;
+  object-position: center center;
+  transform: none;
+  padding: 0.7rem 0.8rem;
+  background: #f4f6f4;
+}
+
 .cardImageContain {
   display: block;
   width: 100%;

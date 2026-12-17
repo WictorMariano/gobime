@@ -1,7 +1,6 @@
 'use client';
 import { Progress } from '@/components/ui/progress';
 import {
-  cents,
   csvEncode,
   fmtDate,
   missionCount,
@@ -32,13 +31,13 @@ import type { PageActions } from './actions';
 import {
   Badge,
   Btn,
-  CheckField,
   Choice,
   Field,
   SearchField,
   download,
 } from './ui';
 import { notify, useWorkspace } from './workspace';
+import { ProfileSettings } from './profile';
 
 export function Structure({ open }: PageActions) {
   const { snapshot } = useWorkspace();
@@ -395,11 +394,6 @@ export function AuthForm({ setup = false }: { setup?: boolean }) {
 export function Settings() {
   const { snapshot, run, busy, refresh } = useWorkspace();
   const s = snapshot!.state;
-  const [v, set] = useState({
-    ...s.settings,
-    monthlyGoal: String(s.settings.monthlyGoal / 100),
-    dailyGoal: String(s.settings.dailyGoal),
-  });
   const [preview, setPreview] = useState<Record<string, string>[]>([]),
     [fileError, setFileError] = useState('');
   const columns = [
@@ -468,6 +462,7 @@ export function Settings() {
   };
   return (
     <div className="settings-stack">
+      <ProfileSettings />
       <section className="panel settings-panel">
         <div className="settings-heading">
           <Camera size={21} />
@@ -515,77 +510,6 @@ export function Settings() {
             </Link>
           </article>
         </div>
-      </section>
-      <section className="panel settings-panel">
-        <div className="settings-heading">
-          <Building2 size={21} />
-          <div>
-            <h2>Seu workspace</h2>
-            <p>Nome, metas e critérios para iniciar a produção.</p>
-          </div>
-        </div>
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            await run(
-              'settings.save',
-              {
-                ...v,
-                dailyGoal: Number(v.dailyGoal),
-                monthlyGoal: cents(v.monthlyGoal),
-              },
-              'Preferências salvas.',
-            );
-          }}
-        >
-          <div className="form-grid">
-            <Field
-              label="Nome da empresa"
-              value={v.companyName}
-              onChange={(companyName) => set({ ...v, companyName })}
-              required
-            />
-            <Field
-              label="Seu nome"
-              value={v.owner}
-              onChange={(owner) => set({ ...v, owner })}
-              required
-            />
-            <Field
-              label="Meta de abordagens / dia"
-              value={v.dailyGoal}
-              onChange={(dailyGoal) => set({ ...v, dailyGoal })}
-              type="number"
-              min="1"
-              max="100"
-              required
-            />
-            <Field
-              label="Meta de vendas / mês (R$)"
-              value={v.monthlyGoal}
-              onChange={(monthlyGoal) => set({ ...v, monthlyGoal })}
-              type="number"
-              min="0"
-              step=".01"
-              required
-            />
-          </div>
-          <div className="check-list">
-            <CheckField
-              label="Exigir contrato assinado ou dispensado antes de avançar a produção"
-              checked={v.requireContract}
-              onChange={(requireContract) => set({ ...v, requireContract })}
-            />
-            <CheckField
-              label="Exigir pagamento integral da primeira parcela antes de avançar a produção"
-              checked={v.requireDeposit}
-              onChange={(requireDeposit) => set({ ...v, requireDeposit })}
-            />
-          </div>
-          <Btn kind="primary" type="submit" disabled={busy}>
-            Salvar preferências
-          </Btn>
-        </form>
       </section>
       <section className="panel settings-panel">
         <div className="settings-heading">

@@ -5,9 +5,10 @@ import '../polish.css';
 import '../briefings.css';
 import '../workspace.css';
 import '../brand.css';
+import '../operations.css';
 
 export const metadata: Metadata = {
-  title: 'Gobime — Seu negócio em movimento',
+  title: 'Gobime. Seu negócio em movimento',
   description: 'Sua central de clientes, prospecção, projetos e finanças.',
   icons: { icon: '/brand/gobime-light.png', apple: '/brand/gobime-light.png' },
   robots: { index: false, follow: false },

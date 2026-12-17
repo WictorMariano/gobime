@@ -29,7 +29,7 @@ export function ClientLogoMarquee() {
   return <div className="r-logo-marquee" tabIndex={0} role="region" aria-label="Clientes da Gobime. Foque esta faixa para pausar o movimento.">
     <div className="r-logo-track">
       {[false, true].map(duplicate => <ul className="r-logo-group" key={String(duplicate)} aria-hidden={duplicate || undefined}>
-        {clientLogos.map(([src, name]) => <li className="r-logo-tile" key={src}>
+        {clientLogos.map(([src, name]) => <li className={name === 'Noxglobal' ? 'r-logo-tile r-logo-tile-light' : 'r-logo-tile'} key={src}>
           <Image unoptimized src={src} alt={duplicate ? '' : `Logotipo de ${name}`} width={48} height={48} loading="eager" />
         </li>)}
       </ul>)}

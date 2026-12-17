@@ -33,10 +33,12 @@ function scrollDuration(scrollMax: number): number {
 type PortfolioScrollImageProps = {
   src: string;
   alt: string;
+  flush?: boolean;
 };
 
-export function PortfolioScrollImage({ src, alt }: PortfolioScrollImageProps) {
+export function PortfolioScrollImage({ src, alt, flush = false }: PortfolioScrollImageProps) {
   const { webp, fallback } = portfolioSources(src);
+  const [preferWebp, setPreferWebp] = useState(Boolean(webp));
   const reduceMotion = useReducedMotion();
   const viewportRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -76,6 +78,7 @@ export function PortfolioScrollImage({ src, alt }: PortfolioScrollImageProps) {
       ref={viewportRef}
       className={cn(
         styles.imageViewport,
+        flush && styles.imageViewportFlush,
         manualScroll && styles.imageViewportScrollable
       )}
       style={
@@ -88,7 +91,7 @@ export function PortfolioScrollImage({ src, alt }: PortfolioScrollImageProps) {
       }
     >
       <picture>
-        {webp ? <source srcSet={webp} type="image/webp" /> : null}
+        {webp && preferWebp ? <source srcSet={webp} type="image/webp" /> : null}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={imgRef}
@@ -104,6 +107,9 @@ export function PortfolioScrollImage({ src, alt }: PortfolioScrollImageProps) {
           loading="lazy"
           decoding="async"
           onLoad={measure}
+          onError={() => {
+            if (preferWebp) setPreferWebp(false);
+          }}
         />
       </picture>
       {canScroll ? (

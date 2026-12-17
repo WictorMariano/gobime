@@ -1,0 +1,27 @@
+.crm-root .notification-button { position: relative; }
+.crm-root .notification-button[data-overdue='true'] { color: var(--destructive); }
+.crm-root .attention-count { position: absolute; top: -3px; right: -5px; min-width: 19px; height: 19px; padding: 0 4px; display: grid; place-items: center; border-radius: 20px; border: 2px solid var(--background); background: var(--muted); color: var(--foreground); font-size: 10px; font-weight: 700; line-height: 1; }
+.crm-root .attention-count.overdue { background: #b6403b; color: #fff; }
+.crm-root .attention-summary { padding: 14px; margin: 0 0 16px; color: var(--destructive); background: color-mix(in srgb, var(--destructive) 8%, var(--card)); border: 1px solid color-mix(in srgb, var(--destructive) 35%, var(--border)); border-radius: 8px; font-size: 14px; }
+.crm-root .financial-context-actions { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); }
+.crm-root .financial-context-actions h3 { font-size: 14px; font-weight: 600; }
+.crm-root .calendar-google-panel { padding: 22px; margin-bottom: 22px; }
+.crm-root .calendar-google-panel h2 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.crm-root .calendar-google-panel .form-grid { margin: 16px 0; }
+.crm-root .calendar-google-panel iframe { width: 100%; height: 620px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); margin-top: 16px; }
+.crm-root .calendar-google-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+@media (max-width: 700px) { .crm-root .calendar-google-panel { padding: 16px; } .crm-root .calendar-google-panel iframe { height: 500px; } }
+
+.crm-root .maps-nav-trigger { gap: 10px; cursor: pointer; }
+.crm-root .maps-nav-trigger > svg { flex-shrink: 0; }
+.crm-root .maps-nav-trigger > span { flex: 1; }
+.crm-root .maps-nav-trigger[data-active='true'] { color: var(--foreground); }
+.crm-root .maps-nav-trigger .maps-nav-chevron { width: 14px; height: 14px; transform: rotate(-90deg); }
+.crm-root .maps-nav-trigger[aria-expanded='true'] .maps-nav-chevron { transform: none; }
+.crm-root .maps-subnav { margin: 0 15px 6px 39px; padding-left: 10px; border-left: 1px solid var(--border); }
+.crm-root .maps-subnav-link { width: 100%; margin: 3px 0; padding: 10px 12px; font-size: 13px; }
+.crm-root .maps-nav-trigger:focus-visible,
+.crm-root .maps-subnav-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.crm-root .app-main.maps-main { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+.crm-root .maps-main > .topbar { flex-shrink: 0; }
+.crm-root .workspace-body.maps-workspace { flex: 1; min-height: 0; min-width: 0; width: 100%; max-width: none; margin: 0; padding: 0; overflow: auto; animation: none; }

@@ -1,5 +1,7 @@
 import { addDays, monthDate, today } from './helpers.ts';
 import { materializeRecurringInvoices } from './finance-ledger.ts';
+import { materializeFixedExpenses } from './recurring-expenses.ts';
+import { mergeSalesScripts } from './sales-scripts-catalog.ts';
 import type { AppState, Opportunity, ProjectStage } from './types.ts';
 export function emptyState(): AppState {
   return {
@@ -21,6 +23,7 @@ export function emptyState(): AppState {
     invoices: [],
     expenses: [],
     payments: [],
+    fixedExpenses: [],
     interactions: [],
     attachments: [],
     meetings: [],
@@ -34,6 +37,7 @@ export function emptyState(): AppState {
     internalTags: [],
     estimates: [],
     portfolio: [],
+    salesScripts: [],
     audit: [],
     structure: [
       {
@@ -141,9 +145,12 @@ export function emptyState(): AppState {
 }
 export function normalizeState(raw: AppState): AppState {
   const base = emptyState();
-  return materializeRecurringInvoices({
+  return materializeFixedExpenses(materializeRecurringInvoices({
     ...base,
     ...raw,
+    settings: { ...base.settings, ...raw.settings },
+    fixedExpenses: (raw.fixedExpenses || []).map(model => structuredClone(model)),
+    expenses: (raw.expenses || []).map(expense => ({ ...expense })),
     schemaVersion: 2,
     meetings: raw.meetings || [],
     personalProjects: raw.personalProjects || [],
@@ -153,6 +160,7 @@ export function normalizeState(raw: AppState): AppState {
     internalTags: raw.internalTags || [],
     estimates: raw.estimates || [],
     portfolio: raw.portfolio || [],
+    salesScripts: mergeSalesScripts(raw.salesScripts || []),
     invoices: (raw.invoices || []).map(invoice => ({ ...invoice })),
     opportunities: (raw.opportunities || []).map((opportunity) => ({
       ...opportunity,
@@ -180,7 +188,7 @@ export function normalizeState(raw: AppState): AppState {
       recurringAmount: sale.recurringAmount || 0,
       recurringStart: sale.recurringStart || '',
     })),
-  });
+  }));
 }
 export function seedState(): AppState {
   const s = emptyState();

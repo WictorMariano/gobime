@@ -48,6 +48,21 @@ try {
       if (statement.trim()) await db.prepare(statement.trim()).run();
     }
   }
+  const publicRoutes = [
+    '/', '/websiteseprecos', '/sistemas', '/portfolio', '/portfolio-de-videos',
+    '/consultoria-ia', '/briefing', '/briefing-sites', '/briefing-sistem',
+    '/briefing-idvisual', '/briefing-videos', '/idealizador', '/apresentacao',
+    '/paraparceiros', '/pacotesparceiros', '/pacotesatomicos',
+    '/gemini-pro-18-meses', '/politica-de-privacidade', '/termos-de-uso',
+    '/login', '/crm', '/crm/scripts-venda', '/crm/financeiro', '/crm/vendas', '/crm/captacao', '/crm/captacao-mapa',
+  ];
+  for (const route of publicRoutes) {
+    const response = await mf.dispatchFetch('https://gobime.test' + route);
+    const html = await response.text();
+    assert.equal(response.status, 200, `${route}: ${html.slice(0, 300)}`);
+    assert.match(html, /<html[\s>]/, route);
+  }
+  checks.push(`${publicRoutes.length} public and CRM routes rendered successfully from the production build.`);
   const request = async (
     path: string,
     method = 'GET',
@@ -176,7 +191,7 @@ try {
     submitted.push(id);
   }
   checks.push(
-    'All three briefing types persisted; validation, consent, origin and idempotency checked.',
+    'All configured briefing types persisted; validation, consent, origin and idempotency checked.',
   );
   const setup = await request('/api/auth', 'POST', {
     action: 'setup',
@@ -189,7 +204,7 @@ try {
   assert.match(setup.response.headers.get('set-cookie')!, /HttpOnly/);
   assert.match(setup.response.headers.get('set-cookie')!, /Secure/);
   const inbox = await request('/api/briefings', 'GET', undefined, cookie);
-  assert.equal(inbox.data.total, 3);
+  assert.equal(inbox.data.total, Object.keys(briefingConfigs).length);
   assert.equal(
     (await request('/api/briefings?kind=sites', 'GET', undefined, cookie)).data
       .total,
@@ -319,6 +334,22 @@ try {
   checks.push('Oversized public requests rejected.');
   console.log(checks.join('\n'));
   if (process.argv.includes('--preview')) {
+    const owner = await db.prepare('SELECT workspace_id FROM gobime_admin WHERE id=1').first<{workspace_id: string}>();
+    if (!owner) throw new Error('Synthetic preview owner missing');
+    const input = { niche: 'Estabelecimentos QA', region: 'Curitiba, PR', depth: 1, radius: 3000, extractEmails: false };
+    const center = { latitude: -25.44, longitude: -49.28 };
+    const results = Array.from({length: 5}, (_, index) => ({
+      id: 'ChIJFixturePreview' + index, placeId: 'ChIJFixturePreview' + index,
+      name: 'Empresa fictícia QA ' + (index + 1), category: 'Estabelecimento de teste',
+      address: 'Endereço exclusivamente sintético · Curitiba, PR', phone: '+12025550101',
+      emails: [], website: '', rating: 4.5, reviews: 10,
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=fixture',
+      latitude: center.latitude + index * 0.002, longitude: center.longitude + index * 0.003,
+    }));
+    const cursor = {version: 2, paths: [''], offsets: [20], exhausted: [true], nextTerm: 0, center, outsideRadius: 0, missingCoordinates: 0};
+    const now = new Date().toISOString();
+    await db.prepare('INSERT INTO gobime_maps_jobs(id,owner_id,input,status,results,result_count,search_path,pages,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
+      .bind(crypto.randomUUID(), owner.workspace_id, JSON.stringify(input), 'completed', JSON.stringify(results), results.length, JSON.stringify(cursor), 1, now, now).run();
     console.log('Isolated QA preview: ' + (await mf.ready));
     console.log('Synthetic QA login: qa@example.test / Integration123!');
     await new Promise<void>((done) => process.once('SIGINT', () => done()));

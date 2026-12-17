@@ -15,6 +15,7 @@ import { Avatar, Badge, Btn, Choice, Nothing, ViewTabs } from './ui';
 import { useWorkspace } from './workspace';
 import { fmtDate, today } from '@/lib/helpers';
 import type { Meeting } from '@/lib/types';
+import { GoogleCalendarPanel } from './google-calendar-panel';
 
 function compactDate(value: string, time: string) {
   return `${value.replaceAll('-', '')}T${time.replace(':', '')}00`;
@@ -56,6 +57,7 @@ export function CalendarWorkspace({ open }: PageActions) {
     );
   return (
     <>
+      <GoogleCalendarPanel />
       <section className="calendar-connect panel">
         <div className="integration-icon">
           <CalendarDays size={21} />
@@ -67,7 +69,7 @@ export function CalendarWorkspace({ open }: PageActions) {
             Agenda com data, horário, cliente e observações.
           </p>
         </div>
-        <Badge tone="green">Google Agenda pronto</Badge>
+        <Badge tone="blue">Adicionar ao Google Agenda</Badge>
         <Btn kind="primary" onClick={() => open({ kind: 'meeting' })}>
           <Plus size={15} />
           Novo agendamento

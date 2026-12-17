@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { site } from "@/site/content/site";
 
-const projects = [site.portfolio.projects[0], site.portfolio.projects[8], site.portfolio.projects[1], site.portfolio.projects[7]];
+const projects = [site.portfolio.projects[0], site.portfolio.projects[7], site.portfolio.projects[1], site.portfolio.projects[6]];
 
 export function ProjectGallery() {
   const [active, setActive] = useState(0);

@@ -25,9 +25,12 @@ export function MetricDetail({ scope, open, detail }: { scope: MetricScope } & P
           {row.companyId && <Btn small onClick={() => detail('company', row.companyId!)}>Ver cliente</Btn>}
           {row.projectId && <Btn small onClick={() => detail('project', row.projectId!)}>Abrir projeto</Btn>}
           {scope.metric === 'mrr' && row.saleId && <Btn small onClick={() => open({ kind: 'recurrence', id: row.saleId })}>Editar recorrência</Btn>}
+          {row.saleId && s.sales.find(sale => sale.id === row.saleId)?.recurring && s.sales.find(sale => sale.id === row.saleId)?.status === 'active' && <Btn small onClick={() => open({ kind: 'recurrence-stop', id: row.saleId })}>Encerrar recorrência</Btn>}
+          {row.saleId && s.sales.find(sale => sale.id === row.saleId)?.status === 'active' && <Btn small onClick={() => open({ kind: 'cancel-sale', id: row.saleId })}>Cancelar contrato</Btn>}
           {scope.metric === 'mrr' && row.saleId && <Btn small onClick={() => open({ kind: 'metric', metricScope: { metric: 'sale-received', saleIds: [row.saleId!], includeRecurring: true } })}>Ver recebimentos</Btn>}
           {scope.metric !== 'mrr' && row.saleId && !row.paymentId && !row.invoiceId && s.sales.find(sale => sale.id === row.saleId)?.status === 'active' && <Btn small onClick={() => open({ kind: 'sale-edit', id: row.saleId })}>Editar venda</Btn>}
           {row.paymentId && !s.payments.find(p => p.id === row.paymentId)?.reversalOf && !s.payments.some(p => !p.deletedAt && p.reversalOf === row.paymentId) && <Btn small onClick={() => open({ kind: 'payment-edit', id: row.paymentId })}>Editar lançamento</Btn>}
+          {row.paymentId && !s.payments.find(p => p.id === row.paymentId)?.reversalOf && <Btn small onClick={() => open({ kind: 'financial-delete', id: row.paymentId, entity: 'payment' })}>Excluir lançamento</Btn>}
           {row.invoiceId && <Btn small onClick={() => open({ kind: 'invoice-edit', id: row.invoiceId })}>Editar cobrança</Btn>}
           {row.expenseId && <Btn small onClick={() => open({ kind: 'expense-edit', id: row.expenseId })}>Editar despesa</Btn>}
           {row.source && <Btn small onClick={() => open({ kind: 'portfolio', source: row.source, sourceId: row.sourceId })}>Abrir trabalho</Btn>}

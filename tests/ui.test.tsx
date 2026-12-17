@@ -157,7 +157,7 @@ void test('exclusão padrão de venda limpa o card mantendo financeiro e projeto
   start('vendas');
   await user.click(await screen.findByRole('button', { name: 'Excluir venda' }));
   const dialog = await screen.findByRole('dialog', { name: 'Excluir venda' });
-  assert.ok(within(dialog).getByText('Só limpar a lista — manter financeiro e projeto'));
+  assert.ok(within(dialog).getByText('Só limpar a lista e manter financeiro e projeto'));
   await user.type(within(dialog).getByLabelText('Motivo / observação *'), 'Limpar lista');
   await user.click(within(dialog).getByRole('button', { name: 'Confirmar operação' }));
   await waitFor(() => assert.ok(state.sales[0].deletedAt));

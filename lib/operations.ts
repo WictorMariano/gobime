@@ -1,11 +1,12 @@
 import type { AppState, Sale } from './types.ts';
 import { monthDate, netPayments, paymentSign, today } from './helpers.ts';
+import { isNetworkProspectingOpportunity } from './prospecting-controls.ts';
 
 /** One source for the daily queue in the sidebar, overview and prospecting. */
 export function prospectingQueues(s: AppState, date = today()) {
   const eligible = s.opportunities.filter((o) => {
     const company = s.companies.find((c) => c.id === o.companyId);
-    return o.origin !== 'direct' && company && !company.archived;
+    return isNetworkProspectingOpportunity(o, company) && !o.prospectingArchivedAt && company && !company.archived && !company.deletedAt;
   });
   const open = eligible.filter((o) => !['Ganho', 'Perdido'].includes(o.stage));
   const actionable = open.filter(

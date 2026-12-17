@@ -174,7 +174,7 @@
   height: auto;
   transform: translate(-50%, -50%);
   animation: smctaSplashFeedback2 0.7s cubic-bezier(0.18, 0.94, 1, 1) forwards;
-  color: rgb(154 77 241);
+  color: rgb(96 248 64);
   pointer-events: none;
   stroke-width: 2px;
   stroke-dasharray: 0 173;
@@ -200,8 +200,8 @@
     box-shadow 0.5s ease,
     transform 0.5s ease;
   box-shadow:
-    0 -10px 30px rgba(57, 20, 115, 0.3),
-    0 20px 30px rgba(57, 20, 115, 0.4),
+    0 -10px 30px rgba(96, 248, 64, 0.2),
+    0 20px 30px rgba(16, 17, 20, 0.38),
     inset 0 0 2px 0 black;
   background: linear-gradient(to bottom, #000000 80%, #f2f2f2 100%);
 }
@@ -248,7 +248,7 @@
   height: 3px;
   transform-origin: 0 0;
   mix-blend-mode: overlay;
-  background: rgb(154, 77, 241);
+  background: rgb(96, 248, 64);
   animation: smctaParticleMove calc(var(--m) * 0.5s) linear
     calc(var(--m) * var(--t, 0) * 1.2s) infinite;
   opacity: 0;
@@ -327,10 +327,10 @@
   width: 350px;
   background: linear-gradient(
     to right,
-    rgba(244, 221, 255, 0.1) 10%,
-    rgba(244, 221, 255, 0.5) 60%,
-    rgba(244, 221, 255, 0.3) 60%,
-    rgba(244, 221, 255, 0.1) 90%
+    rgba(169, 239, 160, 0.1) 10%,
+    rgba(169, 239, 160, 0.5) 60%,
+    rgba(169, 239, 160, 0.3) 60%,
+    rgba(169, 239, 160, 0.1) 90%
   );
   top: -40%;
   bottom: -40%;

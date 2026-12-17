@@ -28,7 +28,7 @@ const packages = pacotesParceirosPage.packages
 
 export const pacotesAtomicosPage = {
   ...pacotesParceirosPage,
-  title: "GOBIME — Pacotes Atômicos para Clientes Finais",
+  title: "GOBIME. Pacotes Atômicos para Clientes Finais",
   intro:
     "Estruturas de funis completas de conversão para clientes finais, com estratégia AOV (Valor Médio por Pedido), execução técnica e foco em performance comercial.",
   packages,

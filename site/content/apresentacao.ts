@@ -5,7 +5,7 @@ export const apresentacaoPage = {
     line2: "só de um site.",
     line3: "Precisa de uma estrutura que venda.",
     lead:
-      "Esta apresentação mostra os problemas mais comuns no digital das empresas — e como a Gobime responde com pacotes personalizados de estrutura digital.",
+      "Esta apresentação mostra os problemas mais comuns no digital das empresas e como a Gobime responde com pacotes personalizados de estrutura digital.",
     pills: [
       "Diagnóstico claro",
       "Pacotes sob medida",
@@ -23,7 +23,7 @@ export const apresentacaoPage = {
   problems: {
     eyebrow: "O cenário",
     title: "Problemas reais que vemos nas empresas.",
-    lead: "Antes da solução, o diagnóstico. Estes são padrões que se repetem — e custam tempo, lead e dinheiro.",
+    lead: "Antes da solução, o diagnóstico. Estes são padrões que se repetem e custam tempo, lead e dinheiro.",
     items: [
       {
         number: "01",
@@ -35,7 +35,7 @@ export const apresentacaoPage = {
         number: "02",
         title: "Lead sem processo",
         description:
-          "O contato chega, mas não há dono, histórico nem etapas claras — a oportunidade some no meio do caminho.",
+          "O contato chega, mas não há dono, histórico nem etapas claras. A oportunidade some no meio do caminho.",
       },
       {
         number: "03",
@@ -47,7 +47,7 @@ export const apresentacaoPage = {
         number: "04",
         title: "Anúncio sem base",
         description:
-          "Tráfego pago sobe sem página, eventos e funil prontos — o custo sobe e o retorno não aparece.",
+          "Tráfego pago sobe sem página, eventos e funil prontos. O custo sobe e o retorno não aparece.",
       },
       {
         number: "05",
@@ -60,7 +60,7 @@ export const apresentacaoPage = {
   solution: {
     eyebrow: "A solução",
     title: "Gobime: estrutura digital, pacote personalizado.",
-    lead: "Não entregamos um produto genérico. Montamos a estrutura conforme o momento da empresa — e o pacote se ajusta a esse cenário.",
+    lead: "Não entregamos um produto genérico. Montamos a estrutura conforme o momento da empresa e o pacote se ajusta a esse cenário.",
     points: [
       {
         title: "Estrutura, não peça solta",
@@ -70,7 +70,7 @@ export const apresentacaoPage = {
       {
         title: "Pacote sob medida",
         description:
-          "Start, Pro ou Business — o nível certo para o que a empresa precisa agora, com espaço para evoluir depois.",
+          "Start, Pro ou Business: o nível certo para o que a empresa precisa agora, com espaço para evoluir depois.",
       },
       {
         title: "Pronto para atrair",
@@ -109,7 +109,7 @@ export const apresentacaoPage = {
   },
   growth: {
     eyebrow: "Orgânico e pago",
-    title: "Estrutura preparada para atrair — nos dois caminhos.",
+    title: "Estrutura preparada para atrair nos dois caminhos.",
     lead: "Não prometemos milagre de ranking. Deixamos a base técnica pronta para o orgânico trabalhar e para o tráfego pago converter com dados.",
     organic: {
       tag: "Crescimento orgânico",
@@ -127,7 +127,7 @@ export const apresentacaoPage = {
       items: [
         "Pixels, eventos e conversões configurados na base",
         "Estrutura inicial de campanhas Google ou Meta (no Business)",
-        "Página e funil alinhados ao anúncio — menos desperdício de verba",
+        "Página e funil alinhados ao anúncio, com menos desperdício de verba",
         "Dados para otimizar: você sabe o que converte",
       ] as const,
     },
@@ -137,7 +137,7 @@ export const apresentacaoPage = {
   guide: {
     eyebrow: "Pacotes personalizados",
     title: "Qual pacote encaixa no seu cenário?",
-    lead: "Os pacotes são personalizados ao momento da empresa. O objetivo aqui é orientar — não empurrar o mais caro.",
+    lead: "Os pacotes são personalizados ao momento da empresa. O objetivo aqui é orientar, não empurrar o mais caro.",
     items: [
       {
         name: "Start",
@@ -155,7 +155,7 @@ export const apresentacaoPage = {
       {
         name: "Business",
         forWho: "Quando a empresa quer crescer com previsibilidade",
-        when: "Há intenção de investir em aquisição — orgânica e/ou paga — com mensuração de verdade.",
+        when: "Há intenção de investir em aquisição, orgânica e/ou paga, com mensuração de verdade.",
         fit: "Estrutura completa: presença, operação e base de crescimento.",
       },
     ] as const,
@@ -404,7 +404,7 @@ export const apresentacaoPage = {
   system: {
     eyebrow: "Sistema comercial",
     title: "O que muda no dia a dia (Pro e Business).",
-    lead: "Com o sistema, cada contato ganha dono, histórico e próximo passo — a operação deixa de depender só da memória da equipe.",
+    lead: "Com o sistema, cada contato ganha dono, histórico e próximo passo. A operação deixa de depender só da memória da equipe.",
     items: [
       {
         number: "01",
@@ -422,7 +422,7 @@ export const apresentacaoPage = {
         number: "03",
         title: "Funil de vendas",
         description:
-          "Cada oportunidade avança por etapas claras — menos esquecimento, menos lead perdido.",
+          "Cada oportunidade avança por etapas claras: menos esquecimento, menos lead perdido.",
       },
       {
         number: "04",
@@ -529,7 +529,7 @@ export const apresentacaoPage = {
     eyebrow: "Próximo passo",
     titleBefore: "Vamos alinhar o pacote certo",
     titleAccent: "para o seu cenário?",
-    lead: "Briefing ou conversa — a gente cruza o momento da empresa com Start, Pro ou Business.",
+    lead: "Briefing ou conversa. A gente cruza o momento da empresa com Start, Pro ou Business.",
     briefingLabel: "Ir para o briefing",
     whatsappLabel: "Falar no WhatsApp",
   },

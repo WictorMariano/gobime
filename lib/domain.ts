@@ -3,6 +3,7 @@ import { materializeRecurringInvoices, reviseRecurringInvoices } from './finance
 import {
   addDays,
   balance,
+  cash,
   businessDays,
   monthDate,
   netPayments,
@@ -12,6 +13,9 @@ import {
 import { emptyState, seedState } from './seed.ts';
 import { calculateEstimate, estimateSchema } from './studio.ts';
 import { manageInternal } from './internal.ts';
+import { findMapsDuplicate, mapsPlaceSchema, normalizeMapsPhone } from './maps.ts';
+import { applyProspectingControl } from './prospecting-controls.ts';
+import { applyFixedExpenseCommand, FixedExpenseCommandError, materializeFixedExpenses } from './recurring-expenses.ts';
 import type { AppState, Command, Company, Opportunity, Payment } from './types.ts';
 import {
   CADENCE,
@@ -19,6 +23,7 @@ import {
   FOLLOW_UPS,
   PROJECT_STAGES,
   PERSONAL_STAGES,
+  SALES_SCRIPT_COLORS,
   STAGES,
 } from './types.ts';
 
@@ -147,6 +152,33 @@ export function applyCommand(
     entityId = 'workspace',
     action = command.type;
   switch (command.type) {
+    case 'prospecting.remove':
+    case 'prospecting.reset': {
+      try {
+        const result = applyProspectingControl(s, command.type, raw);
+        detail = result.detail;
+        entityId = result.entityId || 'prospecting';
+        action = 'Prospecção nas redes atualizada';
+      } catch (error) {
+        if (error instanceof Error && 'status' in error) throw new DomainError(error.message, Number(error.status) || 400);
+        throw error;
+      }
+      break;
+    }
+    case 'fixedExpense.save':
+    case 'fixedExpense.pause':
+    case 'fixedExpense.resume': {
+      try {
+        const result = applyFixedExpenseCommand(s, command.type, raw);
+        detail = result.detail;
+        entityId = result.entityId || 'fixed-expenses';
+        action = 'Despesa fixa atualizada';
+      } catch (error) {
+        if (error instanceof FixedExpenseCommandError) throw new DomainError(error.message, error.status);
+        throw error;
+      }
+      break;
+    }
     case 'internal.card.save':
     case 'internal.card.move':
     case 'internal.card.delete':
@@ -261,7 +293,7 @@ export function applyCommand(
         closedAt: p.closedAt,
         paymentMethod: p.paymentMethod,
       });
-      if (p.recurring !== undefined) {
+      if (p.recurring !== undefined && !(sale.recurringEndedAt && !sale.recurring && !p.recurring)) {
         if (p.recurring && (!p.recurringAmount || !p.recurringStart))
           throw new DomainError('Informe o valor mensal e o início da recorrência.');
         Object.assign(sale, {
@@ -269,6 +301,10 @@ export function applyCommand(
           recurringStart: p.recurring ? p.recurringStart : '',
           initialCoversRecurring: p.initialCoversRecurring ?? sale.initialCoversRecurring,
         });
+        if (p.recurring) {
+          sale.recurringEndedAt = undefined;
+          sale.recurringEndReason = undefined;
+        }
         reviseRecurringInvoices(s, sale, (p.recurringApplyFrom || today()).slice(0, 7));
       }
       Object.assign(get(s.opportunities, sale.opportunityId), {
@@ -1071,6 +1107,10 @@ export function applyCommand(
           'Informe o valor mensal e o início da recorrência.',
         );
       sale.recurring = p.recurring;
+      if (p.recurring) {
+        sale.recurringEndedAt = undefined;
+        sale.recurringEndReason = undefined;
+      }
       sale.recurringAmount = p.recurring ? p.recurringAmount : 0;
       sale.recurringStart = p.recurring ? p.recurringStart : '';
       sale.initialCoversRecurring = p.initialCoversRecurring ?? sale.initialCoversRecurring;
@@ -1080,6 +1120,23 @@ export function applyCommand(
       detail = p.recurring
         ? `${sale.title} · ${p.recurringAmount} centavos por mês`
         : `${sale.title} · sem recorrência`;
+      break;
+    }
+    case 'sale.recurrence.stop': {
+      const p = z.object({ id: required, date: pastDate, reason: required }).parse(raw);
+      const sale = get(s.sales, p.id);
+      if (sale.status !== 'active' || !sale.recurring)
+        throw new DomainError('Esta recorrência já está encerrada.');
+      sale.recurring = false;
+      sale.recurringEndedAt = p.date;
+      sale.recurringEndReason = p.reason;
+      for (const invoice of s.invoices.filter(i => i.saleId === sale.id && i.kind === 'recurrence')) {
+        if (invoice.dueDate >= p.date && !invoice.deletedAt && netPayments(s, invoice.id) === 0)
+          invoice.cancelled = true;
+      }
+      entityId = sale.id;
+      action = 'Recorrência encerrada';
+      detail = `${sale.title} · ${p.date} · ${p.reason}. Recebimentos e débitos anteriores preservados.`;
       break;
     }
     case 'meeting.save': {
@@ -1499,6 +1556,30 @@ export function applyCommand(
       action = 'Vencimento reagendado';
       break;
     }
+    case 'cash.reconcile-withdrawals': {
+      const p = z.object({ toolsAmount: z.number().int().min(0), expectedCash: z.number().int().positive(), date: pastDate,
+        account: required, confirmation: z.literal('REGISTRAR RETIRADAS') }).parse(raw);
+      const available = cash(s);
+      if (available <= 0) throw new DomainError('O caixa já está zerado ou negativo. Nenhuma retirada foi registrada.');
+      if (available !== p.expectedCash) throw new DomainError('O saldo mudou. Atualize a conciliação antes de registrar as retiradas.', 409);
+      if (p.toolsAmount > available) throw new DomainError('O gasto com ferramentas não pode ultrapassar o saldo a conciliar.');
+      const now = new Date().toISOString();
+      if (p.toolsAmount) {
+        const expenseId = id();
+        s.expenses.push({ id: expenseId, title: 'Ferramentas pagas · conciliação do gestor', category: 'Ferramentas',
+          amount: p.toolsAmount, dueDate: p.date, projectId: '', cancelled: false });
+        s.payments.push({ id: id(), targetId: expenseId, kind: 'expense', amount: p.toolsAmount, date: p.date,
+          method: 'Conciliação', account: p.account, note: 'Gasto histórico informado pelo gestor; registrado na data da conciliação.',
+          reversalOf: '', createdAt: now });
+      }
+      const withdrawal = available - p.toolsAmount;
+      if (withdrawal) s.payments.push({ id: id(), targetId: 'cash', kind: 'withdrawal', amount: withdrawal, date: p.date,
+        method: 'Conciliação', account: p.account, note: 'Retirada pessoal histórica informada pelo gestor; registro contábil, sem transferência bancária.',
+        reversalOf: '', createdAt: now });
+      action = 'Caixa conciliado com retiradas históricas';
+      detail = `${p.toolsAmount} centavos em ferramentas; ${withdrawal} centavos em retirada pessoal; saldo final zero.`;
+      break;
+    }
     case 'cash.add': {
       const p = z
         .object({
@@ -1578,20 +1659,109 @@ export function applyCommand(
       detail = p.title;
       break;
     }
+    case 'salesScript.save': {
+      const p = z
+        .object({
+          id: short.optional(),
+          method: z.enum(['Mockup', 'Consultivo']),
+          phase: required,
+          stage: z.number().int().min(1).max(12),
+          title: required,
+          whenToUse: text.default(''),
+          trigger: text.default(''),
+          tip: text.default(''),
+          media: short.default('Texto puro'),
+          variables: z.array(short).max(20).optional(),
+          body: text.min(1),
+          color: z.enum(SALES_SCRIPT_COLORS),
+        })
+        .parse(raw);
+      const variables =
+        p.variables && p.variables.length
+          ? p.variables
+          : [...p.body.matchAll(/\[([^\]]+)\]/g)]
+              .map((match) => `[${match[1]}]`)
+              .filter((value, index, list) => list.indexOf(value) === index);
+      if (p.id) {
+        const current = get(s.salesScripts, p.id);
+        Object.assign(current, {
+          ...p,
+          variables,
+          source: current.source,
+          deletedAt: undefined,
+        });
+      } else {
+        s.salesScripts.push({
+          ...p,
+          id: id(),
+          variables,
+          source: 'custom',
+        });
+      }
+      action = 'Script salvo';
+      detail = p.title;
+      break;
+    }
+    case 'salesScript.delete': {
+      const p = z.object({ id: required }).parse(raw);
+      const current = get(s.salesScripts, p.id);
+      if (current.source === 'catalog') current.deletedAt = new Date().toISOString();
+      else s.salesScripts = s.salesScripts.filter((item) => item.id !== p.id);
+      action = 'Script excluído';
+      detail = current.title;
+      entityId = p.id;
+      break;
+    }
     case 'settings.save': {
       const p = z
         .object({
           companyName: required,
           owner: required,
+          profileEmail: short.refine(v => !v || z.email().safeParse(v).success, 'E-mail de contato inválido.').default(s.settings.profileEmail || ''),
+          profilePhone: short.default(s.settings.profilePhone || ''),
+          companyDocument: short.default(s.settings.companyDocument || ''),
+          companyWebsite: z.string().trim().max(2048).refine(v => !v || !!safeUrl(v), 'Site da empresa inválido.').default(s.settings.companyWebsite || ''),
+          profilePhotoKey: z.string().max(240).default(s.settings.profilePhotoKey || ''),
+          calendarId: z.string().trim().max(320).default(s.settings.calendarId || ''),
           dailyGoal: z.number().int().min(1).max(100),
           monthlyGoal: z.number().int().min(0).max(1000000000),
           requireContract: z.boolean(),
           requireDeposit: z.boolean(),
         })
         .parse(raw);
-      s.settings = p;
+      s.settings = { ...s.settings, ...p };
       action = 'Preferências atualizadas';
       detail = p.companyName;
+      break;
+    }
+    case 'maps.import': {
+      const p = z.object({
+        places: z.array(mapsPlaceSchema).min(1).max(200),
+        niche: short.default(''),
+        region: short.default(''),
+      }).parse(raw);
+      let added = 0, skipped = 0;
+      for (const place of p.places) {
+        if (findMapsDuplicate(place, s.companies)) { skipped++; continue; }
+        const notes = [
+          'Google Maps ID: ' + (place.placeId || place.id),
+          place.address ? 'Endereço: ' + place.address : '',
+          place.rating !== null ? `Avaliação: ${place.rating}/5 (${place.reviews} avaliações)` : '',
+          place.mapsUrl,
+          place.website.length > 200 ? 'Site: ' + place.website : '',
+        ].filter(Boolean).join('\n').slice(0, 4000);
+        const company = createLead(s, companySchema.parse({
+          name: place.name, niche: p.niche || place.category || 'Outros',
+          city: p.region || place.address.slice(0, 200), phone: normalizeMapsPhone(place.phone),
+          email: place.emails.find(email => z.email().safeParse(email).success) || '',
+          website: place.website.length <= 200 ? place.website : '', source: 'Google Maps', notes,
+        }));
+        const opportunity = s.opportunities.find(item => item.companyId === company.id);
+        if (opportunity) opportunity.origin = 'maps';
+        added++;
+      }
+      action = 'Captação Google Maps importada';
+      detail = `${added} cadastros adicionados; ${skipped} já existentes preservados`;
       break;
     }
     case 'leads.import': {
@@ -1648,6 +1818,7 @@ export function applyCommand(
   }
   record(s, action, detail, entityId, actor);
   materializeRecurringInvoices(s);
+  materializeFixedExpenses(s);
   assertIntegrity(s);
   return s;
 }
@@ -1670,6 +1841,7 @@ export function assertIntegrity(s: AppState) {
     s.personalProjects,
     s.estimates,
     s.portfolio,
+    s.salesScripts,
   ];
   for (const array of arrays) {
     if (new Set(array.map((x) => x.id)).size !== array.length)

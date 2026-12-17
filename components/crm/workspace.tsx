@@ -1,6 +1,7 @@
 'use client';
 import { Toaster, toast } from '@/components/ui/toast';
 import type { Snapshot } from '@/lib/types';
+import type { MapsPlace } from '@/lib/maps';
 import {
   createContext,
   useCallback,
@@ -10,7 +11,23 @@ import {
   useState,
 } from 'react';
 import { useWebMcp } from './webmcp';
+export interface CaptureViewMemory {
+  source: 'job' | 'csv';
+  selectedId: string;
+  csv: { name: string; createdAt: string; places: MapsPlace[] } | null;
+  selected: string[];
+  query: string;
+  filter: 'all' | 'phone' | 'no-site' | 'new';
+  category: string;
+  minRating: number;
+  sort: string;
+  phoneOnly: boolean;
+  newOnly: boolean;
+  noSiteOnly: boolean;
+  focusedId: string;
+}
 type Workspace = {
+  captureViewMemory: React.RefObject<CaptureViewMemory | null>;
   snapshot: Snapshot | null;
   busy: boolean;
   error: string;
@@ -29,6 +46,7 @@ const Context = createContext<Workspace | null>(null);
 export const notify = (title: string, type = 'success') =>
   toast.add({ title, type, timeout: type === 'error' ? 7000 : 3500 });
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
+  const captureViewMemory = useRef<CaptureViewMemory | null>(null);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
@@ -56,6 +74,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         data = (await r.json()) as Snapshot & { error?: string };
       if (!r.ok) {
         if (r.status === 401) {
+          captureViewMemory.current = null;
           setLoginRequired(true);
           current.current = null;
           setSnapshot(null);
@@ -115,6 +134,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           retry.current = null;
           if (r.status === 409) await refresh();
           if (r.status === 401) {
+            captureViewMemory.current = null;
             setLoginRequired(true);
             current.current = null;
             setSnapshot(null);
@@ -171,6 +191,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   return (
     <Context.Provider
       value={{
+        captureViewMemory,
         snapshot,
         busy,
         error,

@@ -28,6 +28,7 @@ const kinds: Record<string, string> = {
   sites: 'Sites',
   sistem: 'Sistemas',
   idvisual: 'Identidade visual',
+  videos: 'Vídeo comercial',
 };
 const date = (value: string) =>
   new Date(value).toLocaleString('pt-BR', {

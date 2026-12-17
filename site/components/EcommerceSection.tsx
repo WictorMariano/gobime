@@ -14,7 +14,6 @@ export function EcommerceSection() {
     <section className="r-section r-store" id="loja-virtual" aria-labelledby="loja-virtual-heading">
       <div className="r-container r-store-layout">
         <div className="r-store-copy">
-          <p className="r-local-kicker"><ShoppingBag size={14} aria-hidden="true" />Loja virtual</p>
           <h2 id="loja-virtual-heading">Sua vitrine, aberta <span>o tempo todo.</span></h2>
           <p>Montamos a loja com base e templates próprios, personalizada, em 15 a 20 dias.</p>
           <div className="r-store-cards">

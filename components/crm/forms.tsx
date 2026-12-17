@@ -16,8 +16,10 @@ import type {
   Meeting,
   Opportunity,
   Project,
+  SalesScript,
   StructureItem,
 } from '@/lib/types';
+import { SALES_SCRIPT_COLORS } from '@/lib/types';
 import { CADENCE, STAGES } from '@/lib/types';
 import { useState } from 'react';
 import { Btn, CheckField, Choice, Field, FormActions } from './ui';
@@ -1026,6 +1028,119 @@ export function TemplateForm({
   );
 }
 
+export function SalesScriptForm({
+  script,
+  onClose,
+}: { script?: SalesScript } & End) {
+  const { run, busy } = useWorkspace();
+  const [v, set] = useState({
+    title: script?.title || '',
+    method: script?.method || 'Consultivo',
+    phase: script?.phase || 'Fase 1: Abordagem inicial',
+    stage: String(script?.stage || 1),
+    whenToUse: script?.whenToUse || '',
+    trigger: script?.trigger || '',
+    tip: script?.tip || '',
+    media: script?.media || 'Texto puro',
+    color: script?.color || 'green',
+    body: script?.body || '',
+  });
+  return (
+    <form
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (
+          await run(
+            'salesScript.save',
+            {
+              ...v,
+              stage: Number(v.stage) || 1,
+              id: script?.id,
+            },
+            'Script salvo.',
+          )
+        )
+          onClose();
+      }}
+    >
+      <div className="form-grid">
+        <Field
+          label="Título *"
+          value={v.title}
+          onChange={(title) => set({ ...v, title })}
+          required
+          wide
+        />
+        <Choice
+          label="Método"
+          value={v.method}
+          onChange={(method) => {
+            if (method === 'Mockup' || method === 'Consultivo') set({ ...v, method });
+          }}
+          options={['Mockup', 'Consultivo']}
+        />
+        <Choice
+          label="Cor do card"
+          value={v.color}
+          onChange={(color) => {
+            const selected = SALES_SCRIPT_COLORS.find((item) => item === color);
+            if (selected) set({ ...v, color: selected });
+          }}
+          options={[...SALES_SCRIPT_COLORS]}
+        />
+        <Field
+          label="Etapa *"
+          value={v.phase}
+          onChange={(phase) => set({ ...v, phase })}
+          required
+        />
+        <Choice
+          label="Ordem"
+          value={v.stage}
+          onChange={(stage) => set({ ...v, stage })}
+          options={['1', '2', '3', '4', '5', '6', '7', '8']}
+        />
+        <Field
+          label="Quando usar"
+          value={v.whenToUse}
+          onChange={(whenToUse) => set({ ...v, whenToUse })}
+          wide
+        />
+        <Field
+          label="Gatilho"
+          value={v.trigger}
+          onChange={(trigger) => set({ ...v, trigger })}
+          wide
+        />
+        <Field
+          label="Dica"
+          value={v.tip}
+          onChange={(tip) => set({ ...v, tip })}
+          wide
+        />
+        <Field
+          label="Mídia"
+          value={v.media}
+          onChange={(media) => set({ ...v, media })}
+        />
+        <Field
+          label="Mensagem *"
+          value={v.body}
+          onChange={(body) => set({ ...v, body })}
+          required
+          multiline
+          wide
+        />
+      </div>
+      <p className="form-note">
+        Use colchetes para campos variáveis, como [Nome], [Empresa] e [LINK]. O
+        botão copiar troca esses campos pelo que você preencheu na página.
+      </p>
+      <FormActions busy={busy} onClose={onClose} />
+    </form>
+  );
+}
+
 export function CorrectionForm({
   kind,
   id,
@@ -1101,8 +1216,8 @@ export function CorrectionForm({
       )}
       <div className="form-grid">
         {kind === 'delete-sale' && <Choice label="Impacto da exclusão" value={financialImpact} onChange={setFinancialImpact} options={[
-          { value: 'preserve', label: 'Só limpar a lista — manter financeiro e projeto' },
-          { value: 'cancel', label: 'Cancelar negócio — encerrar cobranças e projeto' },
+          { value: 'preserve', label: 'Só limpar a lista e manter financeiro e projeto' },
+          { value: 'cancel', label: 'Cancelar negócio e encerrar cobranças e projeto' },
         ]} wide />}
         {kind === 'delete-sale' && financialImpact === 'preserve' && <p className="form-note span-2">Recebimentos, cobranças, recorrência e projeto permanecem ativos. Esta opção remove apenas o card da lista de vendas.</p>}
         {kind === 'contract' && (

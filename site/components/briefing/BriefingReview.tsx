@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Copy, MessageCircle } from 'lucide-react';
+import { Check, Copy, Mail, MessageCircle } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 
 import { formatSelectAnswer } from '@/site/content/briefing';
@@ -9,6 +9,7 @@ import {
   buildBriefingWhatsAppUrl,
   formatBriefingText,
 } from '@/site/lib/briefing-whatsapp';
+import { site } from '@/site/content/site';
 
 type BriefingReviewProps = {
   config: BriefingConfig;
@@ -159,6 +160,13 @@ export function BriefingReview({
             <p className="break-all text-sm text-zinc-400">
               Protocolo: {receipt}
             </p>
+            <p className="text-sm text-zinc-400">
+              Fale direto com a Gobime pelo WhatsApp ou pelo e-mail{" "}
+              <a className="text-[var(--gobime-neon)] underline-offset-2 hover:underline" href={`mailto:${site.links.email}`}>
+                {site.links.email}
+              </a>
+              .
+            </p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -203,15 +211,24 @@ export function BriefingReview({
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
         {receipt && (
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--gobime-neon)]/45 bg-[var(--gobime-neon)]/15 px-6 py-3 text-sm font-semibold text-[var(--gobime-neon)] transition hover:bg-[var(--gobime-neon)]/25"
-          >
-            <MessageCircle className="h-4 w-4" />
-            Conversar no WhatsApp
-          </a>
+          <>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--gobime-neon)]/45 bg-[var(--gobime-neon)]/15 px-6 py-3 text-sm font-semibold text-[var(--gobime-neon)] transition hover:bg-[var(--gobime-neon)]/25"
+            >
+              <MessageCircle className="h-4 w-4" />
+              Conversar no WhatsApp
+            </a>
+            <a
+              href={`mailto:${site.links.email}`}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-3 text-sm font-semibold text-zinc-100 transition hover:border-white/25 hover:bg-white/[0.07]"
+            >
+              <Mail className="h-4 w-4" />
+              Enviar e-mail
+            </a>
+          </>
         )}
         <button
           type="button"

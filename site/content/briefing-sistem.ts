@@ -6,7 +6,7 @@ import {
 export const briefingSistemConfig = {
   id: "sistem",
   storageKey: "gobime-briefing-sistem-v1",
-  whatsappTitle: "Briefing Gobime — Sistema / App",
+  whatsappTitle: "Briefing Gobime: Sistema / App",
   whatsappIntro:
     "Olá, vim pelo site da Gobime e enviei meu briefing de sistema/software/app:\n\n",
   copy: {
@@ -73,7 +73,7 @@ export const briefingSistemConfig = {
             { value: "ambos", label: "Sistema web + aplicativo mobile" },
             {
               value: "nao-sei",
-              label: "Ainda não sei — quero orientação da Gobime",
+              label: "Ainda não sei. Quero orientação da Gobime",
             },
           ],
         },

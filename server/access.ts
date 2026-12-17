@@ -9,7 +9,7 @@ export function guardRequest(request: Request, mutation = false) {
     const target = new URL(request.url);
     let valid = false;
     try {
-      valid = new URL(origin).host === target.host;
+      valid = new URL(origin).origin === target.origin;
     } catch {}
     if (!valid) throw new DomainError('Origem não autorizada.', 403);
   } else if (request.headers.get('sec-fetch-site') === 'cross-site') {

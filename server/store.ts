@@ -3,6 +3,7 @@ import { applyCommand, DomainError } from '@/lib/domain';
 import { normalizeState, seedState } from '@/lib/seed';
 import type { AppState, Command } from '@/lib/types';
 import { identity } from './access';
+import { assertOwnedProfilePhotoKey } from './profile';
 
 type WorkspaceRow = { revision: number; state: string };
 
@@ -51,6 +52,8 @@ export async function commitWorkspace(request: Request, command: Command) {
       'Os dados mudaram em outra sessão. Recarregamos a versão atual; revise e tente novamente.',
       409,
     );
+  if (command.type === 'settings.save' && typeof command.payload.profilePhotoKey === 'string')
+    await assertOwnedProfilePhotoKey(user.id, command.payload.profilePhotoKey);
   const state = applyCommand(current.state, command, user.email);
   const revision = current.revision + 1;
   const results = await database.batch([
@@ -67,7 +70,7 @@ export async function commitWorkspace(request: Request, command: Command) {
       ),
     database
       .prepare(
-        'INSERT OR IGNORE INTO gobime_commands(owner_id,command_id,revision,created_at) VALUES(?,?,?,?)',
+        'INSERT OR IGNORE INTO gobime_commands(owner_id,command_id,revision,created_at) SELECT ?,?,?,? WHERE changes()=1',
       )
       .bind(user.id, command.id, revision, new Date().toISOString()),
   ]);

@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { CookieConsent } from '@/site/components/CookieConsent';
 
 type Theme = 'dark' | 'light';
 
@@ -33,6 +34,6 @@ export function PublicTheme({ children }: { children: ReactNode }) {
 
   const toggleTheme = () => setTheme(current => current === 'dark' ? 'light' : 'dark');
   return <PublicThemeContext.Provider value={{ theme, toggleTheme }}>
-    <div className="g-public-root" data-public-theme={theme}>{children}</div>
+    <div className="g-public-root" data-public-theme={theme}>{children}<CookieConsent /></div>
   </PublicThemeContext.Provider>;
 }

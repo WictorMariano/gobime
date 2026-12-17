@@ -25,6 +25,7 @@ export type ModalKind =
   | 'expense'
   | 'structure'
   | 'template'
+  | 'sales-script'
   | 'reverse'
   | 'reschedule'
   | 'cancel-sale'
@@ -32,7 +33,9 @@ export type ModalKind =
   | 'contract'
   | 'void'
   | 'meeting'
-  | 'recurrence';
+  | 'recurrence'
+  | 'recurrence-stop'
+  | 'cash-reconcile';
 export type ModalTarget = {
   kind: ModalKind;
   id?: string;

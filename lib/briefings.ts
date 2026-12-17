@@ -2,12 +2,14 @@ import { z } from 'zod';
 import { briefingSitesConfig } from '../site/content/briefing-sites.ts';
 import { briefingSistemConfig } from '../site/content/briefing-sistem.ts';
 import { briefingIdVisualConfig } from '../site/content/briefing-idvisual.ts';
+import { briefingVideosConfig } from '../site/content/briefing-videos.ts';
 import type { BriefingConfig } from '../site/content/briefing.ts';
 
 export const briefingConfigs: Record<string, BriefingConfig> = {
   sites: briefingSitesConfig,
   sistem: briefingSistemConfig,
   idvisual: briefingIdVisualConfig,
+  videos: briefingVideosConfig,
 };
 export const briefingStatuses = [
   'Novo',
@@ -36,7 +38,7 @@ export type ReceivedBriefing = {
 export const submissionSchema = z
   .object({
     id: z.uuid(),
-    kind: z.enum(['sites', 'sistem', 'idvisual']),
+    kind: z.enum(['sites', 'sistem', 'idvisual', 'videos']),
     answers: z.record(z.string().max(100), z.string().max(5000)),
     consent: z.literal(true, {
       error: 'Autorize o uso dos dados para atendimento.',

@@ -2,6 +2,7 @@
 import { prospectingQueues, saleCollection } from '@/lib/operations';
 import { salesDateRange } from '@/lib/finance-ledger';
 import { directoryCompanies } from '@/lib/metric-details';
+import { isNetworkProspectingOpportunity } from '@/lib/prospecting-controls';
 import { balance } from '@/lib/helpers';
 import { Progress } from '@/components/ui/progress';
 import {
@@ -47,6 +48,7 @@ import {
   Avatar,
   Badge,
   Btn,
+  CheckField,
   Choice,
   Field,
   Metric,
@@ -57,6 +59,8 @@ import {
   stageTone,
 } from './ui';
 import { notify, useWorkspace } from './workspace';
+import { ProspectingControls } from './prospecting-controls';
+import type { ProspectingControlRequest } from './prospecting-controls';
 
 export function ContactLinks({ company }: { company: Company }) {
   const phone = company.phone.replace(/\D/g, '');
@@ -101,7 +105,7 @@ export function ContactLinks({ company }: { company: Company }) {
 }
 
 export function Prospecting({ open, detail }: PageActions) {
-  const { snapshot, run } = useWorkspace();
+  const { snapshot, run, busy } = useWorkspace();
   const s = snapshot!.state;
   const [mode, setMode] = useState('cadencia'),
     [q, setQ] = useState(''),
@@ -109,6 +113,8 @@ export function Prospecting({ open, detail }: PageActions) {
     [cadenceStep, setCadenceStep] = useState(0),
     [followUp, setFollowUp] = useState(0),
     [conversation, setConversation] = useState('Todas');
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [control, setControl] = useState<ProspectingControlRequest | null>(null);
   const date = today();
   const {
     open: openOpportunities,
@@ -116,10 +122,20 @@ export function Prospecting({ open, detail }: PageActions) {
     initial: initialCadence,
     called,
   } = prospectingQueues(s, date);
-  const interactions = s.interactions.filter(
-    (i) => i.date === date && !i.voided,
+  const prospectingIds = new Set(
+    s.opportunities
+      .filter((o) =>
+        isNetworkProspectingOpportunity(
+          o,
+          s.companies.find((c) => c.id === o.companyId),
+        ),
+      )
+      .map((o) => o.id),
   );
-  const count = missionCount(s, date),
+  const interactions = s.interactions.filter(
+    (i) => i.date === date && !i.voided && prospectingIds.has(i.opportunityId),
+  );
+  const count = missionCount({ ...s, interactions }, date),
     goal = s.settings.dailyGoal;
   const matches = (o: Opportunity) => {
     const c = s.companies.find((c) => c.id === o.companyId)!;
@@ -172,10 +188,12 @@ export function Prospecting({ open, detail }: PageActions) {
     <>
       <div className="prospect-hero">
         <div>
-          <span className="eyebrow">CONSISTÊNCIA GERA OPORTUNIDADES</span>
-          <h2>Uma conversa pode mudar o seu dia.</h2>
+          <span className="eyebrow">PROSPECÇÃO POR REDES SOCIAIS</span>
+          <h2>Conexões no Instagram, X e outras redes.</h2>
           <p>
-            Conheça o negócio, crie uma conexão e registre seu próximo passo.
+            Organize e registre suas abordagens manuais. O Gobime não envia DMs.
+            A busca de estabelecimentos fica em Maps; os leads importados continuam
+            no cadastro global de Leads, separados desta fila de redes.
           </p>
           <div className="hero-numbers">
             <span>
@@ -233,6 +251,15 @@ export function Prospecting({ open, detail }: PageActions) {
             count: interactions.length,
           },
         ]}
+      />
+      <ProspectingControls
+        state={s}
+        selectedIds={selectedIds}
+        visibleIds={mode === 'historico' ? [] : sortedRows.map((o) => o.id)}
+        onSelectionChange={setSelectedIds}
+        request={control}
+        onRequest={setControl}
+        open={open}
       />
       {mode !== 'historico' ? (
         <>
@@ -360,7 +387,21 @@ export function Prospecting({ open, detail }: PageActions) {
                 const actionable = !closed && !c.optOut;
                 const overdue = !closed && !!o.nextDate && o.nextDate < date;
                 return (
-                  <article className="lead-card" key={o.id}>
+                  <article className="lead-card prospecting-card" key={o.id}>
+                    <div className="prospecting-card-selection">
+                      <CheckField
+                        label={`Selecionar ${c.name} · ${o.title}`}
+                        checked={selectedIds.includes(o.id)}
+                        disabled={busy}
+                        onChange={(checked) =>
+                          setSelectedIds((ids) =>
+                            checked
+                              ? [...new Set([...ids, o.id])]
+                              : ids.filter((id) => id !== o.id),
+                          )
+                        }
+                      />
+                    </div>
                     <div className="card-company">
                       <Avatar name={c.name} color={c.color} />
                       <button onClick={() => detail('company', c.id)}>
@@ -452,6 +493,20 @@ export function Prospecting({ open, detail }: PageActions) {
                       >
                         Fechar negócio
                         <ArrowRight size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="text-link"
+                        disabled={busy}
+                        onClick={() =>
+                          setControl({
+                            mode: 'remove',
+                            scope: 'selected',
+                            opportunityIds: [o.id],
+                          })
+                        }
+                      >
+                        Remover da prospecção
                       </button>
                     </div>
                   </article>
