@@ -1,0 +1,69 @@
+THIRD-PARTY NOTICES — adaptação Google Maps do Gobime CRM
+
+Referências de compatibilidade, formato CSV e estrutura dos resultados HTTP.
+O wrapper e o motor não são distribuídos nem executados como serviços nesta integração.
+Os avisos abaixo preservam a atribuição às referências MIT utilizadas na adaptação.
+
+1. Google Maps Scraper Kit (wrapper)
+Repository: https://github.com/vzbaggio/google-maps-scraper-kit
+License source: https://github.com/vzbaggio/google-maps-scraper-kit/blob/master/LICENSE
+License blob SHA: 9ec7d2286153717564b80545dd43b2470057dc7b
+
+MIT License
+
+Copyright (c) 2026 Mahan (github.com/mahanjafari-dev)
+
+This license covers the "Google Maps Scraper Kit" wrapper (Docker Compose setup,
+scripts, documentation, and Claude skill) ONLY. The underlying scraping engine,
+"google-maps-scraper", is a separate work by Georgios Komninos, licensed under the
+MIT License (Copyright (c) 2023 Georgios Komninos) — see CREDITS.md.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+2. google-maps-scraper v1.18.1
+Repository: https://github.com/gosom/google-maps-scraper
+License source: https://github.com/gosom/google-maps-scraper/blob/v1.18.1/LICENSE
+License blob SHA: 3370b0256da0e20f19fbdc2e5ed1721d36880a55
+Reference files: gmaps/searchjob.go, gmaps/multiple.go, runner/filerunner/filerunner.go.
+
+MIT License
+
+Copyright (c) 2023 Georgios Komninos
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Os nomes Google, Google Maps e WhatsApp pertencem aos respectivos titulares.
+Estas licenças se referem aos projetos de software indicados, não aos dados retornados pelos serviços.
+

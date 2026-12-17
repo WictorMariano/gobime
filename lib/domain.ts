@@ -3,6 +3,7 @@ import { materializeRecurringInvoices, reviseRecurringInvoices } from './finance
 import {
   addDays,
   balance,
+  cash,
   businessDays,
   monthDate,
   netPayments,
@@ -12,6 +13,7 @@ import {
 import { emptyState, seedState } from './seed.ts';
 import { calculateEstimate, estimateSchema } from './studio.ts';
 import { manageInternal } from './internal.ts';
+import { findMapsDuplicate, mapsPlaceSchema, normalizeMapsPhone } from './maps.ts';
 import type { AppState, Command, Company, Opportunity, Payment } from './types.ts';
 import {
   CADENCE,
@@ -19,6 +21,7 @@ import {
   FOLLOW_UPS,
   PROJECT_STAGES,
   PERSONAL_STAGES,
+  SALES_SCRIPT_COLORS,
   STAGES,
 } from './types.ts';
 
@@ -218,22 +221,21 @@ export function applyCommand(
           initialCoversRecurring: z.boolean().optional(),
           recurringApplyFrom: pastDate.optional(),
           invoices: z
-            .array(z.object({ id: required, amount, dueDate: date }))
-            .min(1),
+            .array(z.object({ id: short.optional(), amount, dueDate: date }))
+            .min(1).max(60),
         })
         .parse(raw);
       const sale = get(s.sales, p.id);
       if (sale.status !== 'active')
         throw new DomainError('Somente vendas ativas podem ser editadas.');
       const invoices = s.invoices.filter((i) => i.saleId === sale.id && i.kind !== 'recurrence');
-      if (
-        p.invoices.length !== invoices.length ||
-        new Set(p.invoices.map((i) => i.id)).size !== invoices.length ||
-        p.invoices.some(
-          (i) => !invoices.some((existing) => existing.id === i.id),
-        )
-      )
+      const providedIds = p.invoices.flatMap(i => i.id ? [i.id] : []);
+      if (new Set(providedIds).size !== providedIds.length || providedIds.some(id => !invoices.some(i => i.id === id)))
         throw new DomainError('Revise as parcelas desta venda.');
+      const removed = invoices.filter(i => !providedIds.includes(i.id));
+      if (removed.some(i => s.payments.some(p => p.targetId === i.id)))
+        throw new DomainError('Preserve parcelas com histórico de recebimentos.');
+      s.invoices = s.invoices.filter(i => !removed.includes(i));
       if (p.invoices.reduce((n, i) => n + i.amount, 0) !== p.value)
         throw new DomainError(
           'A soma das parcelas deve ser igual ao valor da venda.',
@@ -247,12 +249,16 @@ export function applyCommand(
           'O valor total não pode ser menor que os adicionais.',
         );
       for (const invoice of p.invoices) {
-        if (invoice.amount < netPayments(s, invoice.id))
+        if (invoice.id && invoice.amount < netPayments(s, invoice.id))
           throw new DomainError(
             'Uma parcela não pode ficar abaixo do valor já recebido.',
           );
-        Object.assign(get(invoices, invoice.id), invoice);
+        if (invoice.id) Object.assign(get(invoices, invoice.id), invoice);
+        else s.invoices.push({ ...invoice, id: id(), saleId: sale.id, companyId: sale.companyId, title: 'Parcela', cancelled: false });
       }
+      s.invoices.filter(i => i.saleId === sale.id && i.kind !== 'recurrence').forEach((invoice, index) => {
+        invoice.title = p.invoices.length === 1 ? 'Pagamento à vista' : 'Parcela ' + (index + 1) + '/' + p.invoices.length;
+      });
       Object.assign(sale, {
         title: p.title,
         scope: p.scope,
@@ -1303,6 +1309,26 @@ export function applyCommand(
       detail = task.title;
       break;
     }
+    case 'payroll.save': {
+      const p = z.object({ person: required, category: z.enum(['Pró-labore', 'Folha de pagamento']), amount, dueDate: date, paid: z.boolean(), paidAt: pastDate.optional() }).parse(raw);
+      if (p.paid && !p.paidAt) throw new DomainError('Informe a data do pagamento.');
+      entityId = id();
+      s.expenses.push({ id: entityId, title: p.person, category: p.category, amount: p.amount, dueDate: p.dueDate, projectId: '', cancelled: false });
+      if (p.paid) s.payments.push({ id: id(), targetId: entityId, kind: 'expense', amount: p.amount, date: p.paidAt!, method: 'Transferência', account: 'Principal', note: p.category + ' · ' + p.person, reversalOf: '', createdAt: new Date().toISOString() });
+      action = 'Remuneração registrada'; detail = p.category + ' · ' + p.person;
+      break;
+    }
+    case 'payroll.reconcile': {
+      const p = z.object({ date: pastDate }).parse(raw);
+      const value = cash(s);
+      if (value <= 0) throw new DomainError('Não há saldo positivo para registrar como pró-labore.');
+      if (s.audit.some(a => a.action === 'Pró-labore histórico registrado')) throw new DomainError('O pró-labore histórico já foi registrado.');
+      entityId = id();
+      s.expenses.push({ id: entityId, title: 'Victor Mariano · pró-labore histórico', category: 'Pró-labore', amount: value, dueDate: p.date, projectId: '', cancelled: false });
+      s.payments.push({ id: id(), targetId: entityId, kind: 'expense', amount: value, date: p.date, method: 'Transferência', account: 'Principal', note: 'Saldo já sacado para pró-labore de Victor Mariano', reversalOf: '', createdAt: new Date().toISOString() });
+      action = 'Pró-labore histórico registrado'; detail = 'Victor Mariano · ' + value + ' centavos';
+      break;
+    }
     case 'expense.save': {
       const p = z
         .object({
@@ -1578,6 +1604,59 @@ export function applyCommand(
       detail = p.title;
       break;
     }
+    case 'salesScript.save': {
+      const p = z
+        .object({
+          id: short.optional(),
+          method: z.enum(['Mockup', 'Consultivo']),
+          phase: required,
+          stage: z.number().int().min(1).max(12),
+          title: required,
+          whenToUse: text.default(''),
+          trigger: text.default(''),
+          tip: text.default(''),
+          media: short.default('Texto puro'),
+          variables: z.array(short).max(20).optional(),
+          body: text.min(1),
+          color: z.enum(SALES_SCRIPT_COLORS),
+        })
+        .parse(raw);
+      const variables =
+        p.variables && p.variables.length
+          ? p.variables
+          : [...p.body.matchAll(/\[([^\]]+)\]/g)]
+              .map((match) => `[${match[1]}]`)
+              .filter((value, index, list) => list.indexOf(value) === index);
+      if (p.id) {
+        const current = get(s.salesScripts, p.id);
+        Object.assign(current, {
+          ...p,
+          variables,
+          source: current.source,
+          deletedAt: undefined,
+        });
+      } else {
+        s.salesScripts.push({
+          ...p,
+          id: id(),
+          variables,
+          source: 'custom',
+        });
+      }
+      action = 'Script salvo';
+      detail = p.title;
+      break;
+    }
+    case 'salesScript.delete': {
+      const p = z.object({ id: required }).parse(raw);
+      const current = get(s.salesScripts, p.id);
+      if (current.source === 'catalog') current.deletedAt = new Date().toISOString();
+      else s.salesScripts = s.salesScripts.filter((item) => item.id !== p.id);
+      action = 'Script excluído';
+      detail = current.title;
+      entityId = p.id;
+      break;
+    }
     case 'settings.save': {
       const p = z
         .object({
@@ -1587,11 +1666,40 @@ export function applyCommand(
           monthlyGoal: z.number().int().min(0).max(1000000000),
           requireContract: z.boolean(),
           requireDeposit: z.boolean(),
+          prospectingEnabled: z.boolean().default(true),
         })
         .parse(raw);
       s.settings = p;
       action = 'Preferências atualizadas';
       detail = p.companyName;
+      break;
+    }
+    case 'maps.import': {
+      const p = z.object({
+        places: z.array(mapsPlaceSchema).min(1).max(200),
+        niche: short.default(''),
+        region: short.default(''),
+      }).parse(raw);
+      let added = 0, skipped = 0;
+      for (const place of p.places) {
+        if (findMapsDuplicate(place, s.companies)) { skipped++; continue; }
+        const notes = [
+          'Google Maps ID: ' + (place.placeId || place.id),
+          place.address ? 'Endereço: ' + place.address : '',
+          place.rating !== null ? `Avaliação: ${place.rating}/5 (${place.reviews} avaliações)` : '',
+          place.mapsUrl,
+          place.website.length > 200 ? 'Site: ' + place.website : '',
+        ].filter(Boolean).join('\n').slice(0, 4000);
+        createLead(s, companySchema.parse({
+          name: place.name, niche: p.niche || place.category || 'Outros',
+          city: p.region || place.address.slice(0, 200), phone: normalizeMapsPhone(place.phone),
+          email: place.emails.find(email => z.email().safeParse(email).success) || '',
+          website: place.website.length <= 200 ? place.website : '', source: 'Google Maps', notes,
+        }));
+        added++;
+      }
+      action = 'Captação Google Maps importada';
+      detail = `${added} cadastros adicionados; ${skipped} já existentes preservados`;
       break;
     }
     case 'leads.import': {
@@ -1670,6 +1778,7 @@ export function assertIntegrity(s: AppState) {
     s.personalProjects,
     s.estimates,
     s.portfolio,
+    s.salesScripts,
   ];
   for (const array of arrays) {
     if (new Set(array.map((x) => x.id)).size !== array.length)

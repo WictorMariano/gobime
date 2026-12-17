@@ -1,5 +1,5 @@
 export const parceirosPage = {
-  title: "GOBIME — Tabela Comercial Para Agências Parceiras",
+  title: "GOBIME. Tabela Comercial Para Agências Parceiras",
   intro:
     "Os valores abaixo foram estruturados para parcerias recorrentes com agências e profissionais que desejam terceirizar projetos de desenvolvimento com a Gobime.",
   services: [

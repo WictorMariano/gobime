@@ -48,6 +48,21 @@ try {
       if (statement.trim()) await db.prepare(statement.trim()).run();
     }
   }
+  const publicRoutes = [
+    '/', '/websiteseprecos', '/sistemas', '/portfolio', '/portfolio-de-videos',
+    '/consultoria-ia', '/briefing', '/briefing-sites', '/briefing-sistem',
+    '/briefing-idvisual', '/briefing-videos', '/idealizador', '/apresentacao',
+    '/paraparceiros', '/pacotesparceiros', '/pacotesatomicos',
+    '/gemini-pro-18-meses', '/politica-de-privacidade', '/termos-de-uso',
+    '/login', '/crm', '/crm/scripts-venda', '/crm/financeiro', '/crm/vendas',
+  ];
+  for (const route of publicRoutes) {
+    const response = await mf.dispatchFetch('https://gobime.test' + route);
+    const html = await response.text();
+    assert.equal(response.status, 200, `${route}: ${html.slice(0, 300)}`);
+    assert.match(html, /<html[\s>]/, route);
+  }
+  checks.push(`${publicRoutes.length} public and CRM routes rendered successfully from the production build.`);
   const request = async (
     path: string,
     method = 'GET',
@@ -176,7 +191,7 @@ try {
     submitted.push(id);
   }
   checks.push(
-    'All three briefing types persisted; validation, consent, origin and idempotency checked.',
+    'All configured briefing types persisted; validation, consent, origin and idempotency checked.',
   );
   const setup = await request('/api/auth', 'POST', {
     action: 'setup',
@@ -189,7 +204,7 @@ try {
   assert.match(setup.response.headers.get('set-cookie')!, /HttpOnly/);
   assert.match(setup.response.headers.get('set-cookie')!, /Secure/);
   const inbox = await request('/api/briefings', 'GET', undefined, cookie);
-  assert.equal(inbox.data.total, 3);
+  assert.equal(inbox.data.total, Object.keys(briefingConfigs).length);
   assert.equal(
     (await request('/api/briefings?kind=sites', 'GET', undefined, cookie)).data
       .total,

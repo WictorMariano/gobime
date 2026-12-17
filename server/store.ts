@@ -67,7 +67,7 @@ export async function commitWorkspace(request: Request, command: Command) {
       ),
     database
       .prepare(
-        'INSERT OR IGNORE INTO gobime_commands(owner_id,command_id,revision,created_at) VALUES(?,?,?,?)',
+        'INSERT OR IGNORE INTO gobime_commands(owner_id,command_id,revision,created_at) SELECT ?,?,?,? WHERE changes()=1',
       )
       .bind(user.id, command.id, revision, new Date().toISOString()),
   ]);

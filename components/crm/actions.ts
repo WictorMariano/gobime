@@ -25,6 +25,7 @@ export type ModalKind =
   | 'expense'
   | 'structure'
   | 'template'
+  | 'sales-script'
   | 'reverse'
   | 'reschedule'
   | 'cancel-sale'

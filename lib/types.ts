@@ -258,6 +258,33 @@ export interface MessageTemplate {
   niche: string;
   body: string;
 }
+export const SALES_SCRIPT_COLORS = [
+  'green',
+  'blue',
+  'amber',
+  'rose',
+  'purple',
+  'slate',
+] as const;
+export type SalesScriptColor = (typeof SALES_SCRIPT_COLORS)[number];
+export type SalesScriptMethod = 'Mockup' | 'Consultivo';
+export type SalesScriptSource = 'catalog' | 'custom';
+export interface SalesScript {
+  id: string;
+  method: SalesScriptMethod;
+  phase: string;
+  stage: number;
+  title: string;
+  whenToUse: string;
+  trigger: string;
+  tip: string;
+  media: string;
+  variables: string[];
+  body: string;
+  color: SalesScriptColor;
+  source: SalesScriptSource;
+  deletedAt?: string;
+}
 export interface AuditEvent {
   id: string;
   date: string;
@@ -275,6 +302,7 @@ export interface Attachment {
   date: string;
 }
 export interface Settings {
+  prospectingEnabled?: boolean;
   companyName: string;
   owner: string;
   dailyGoal: number;
@@ -348,6 +376,7 @@ export interface AppState {
   interactions: Interaction[];
   structure: StructureItem[];
   templates: MessageTemplate[];
+  salesScripts: SalesScript[];
   audit: AuditEvent[];
   attachments: Attachment[];
   meetings: Meeting[];

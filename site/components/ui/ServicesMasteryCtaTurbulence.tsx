@@ -1,4 +1,4 @@
-/** SVG filter defs (shared, single instance on page) — subset of the reference for performance */
+/** SVG filter defs (shared, single instance on page): subset of the reference for performance */
 export function ServicesMasteryCtaTurbulence() {
   return (
     <svg

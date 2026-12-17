@@ -52,6 +52,14 @@
   animation-play-state: paused;
 }
 
+.marqueeTrackReverse {
+  animation-direction: reverse;
+}
+
+.rootCompact {
+  padding-top: 0.25rem;
+}
+
 .marqueeGroup {
   display: flex;
   flex-shrink: 0;
@@ -124,6 +132,11 @@
   contain: layout paint;
 }
 
+.imageViewportFlush {
+  inset: 0;
+  bottom: 0;
+}
+
 .imageViewportScrollable {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -178,7 +191,9 @@
 }
 
 .card:hover .scrollHint,
-.card:focus-within .scrollHint {
+.card:focus-within .scrollHint,
+.imageViewportFlush:hover .scrollHint,
+.imageViewportFlush:focus-within .scrollHint {
   opacity: 1;
 }
 

@@ -43,7 +43,8 @@ function isLegacyMockup(image: string): boolean {
 function buildCarouselItems(projects: PortfolioCarouselProject[]): CarouselItem[] {
   if (projects.length === 0) return [];
 
-  return Array.from({ length: CAROUSEL_COUNT }, (_, i) => {
+  const count = Math.max(CAROUSEL_COUNT, projects.length);
+  return Array.from({ length: count }, (_, i) => {
     const project = projects[i % projects.length];
     return {
       ...project,
@@ -104,8 +105,14 @@ function PortfolioCard({ item }: { item: CarouselItem }) {
 
 export function PortfolioCarousel({
   projects,
+  reverse = false,
+  compact = false,
+  showControls = false,
 }: {
   projects: PortfolioCarouselProject[];
+  reverse?: boolean;
+  compact?: boolean;
+  showControls?: boolean;
 }) {
   const { ref, reduced: reduceMotion, paused, setPaused, running } = useAmbientMotion();
   const carouselItems = useMemo(() => buildCarouselItems(projects), [projects]);
@@ -117,11 +124,22 @@ export function PortfolioCarousel({
     <div
       ref={ref}
       data-running={running}
-      className={styles.root}
+      className={cn(styles.root, compact && styles.rootCompact)}
       style={{ "--portfolio-carousel-gap": `${GAP}px` } as CSSProperties}
-      aria-label="Carrossel de projetos do portfólio"
+      aria-label={reverse ? "Mais projetos do portfólio" : "Carrossel de projetos do portfólio"}
     >
-      {animate && <div className={styles.controls}><button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? "Retomar portfólio" : "Pausar portfólio"}>{paused ? <Play size={15} /> : <Pause size={15} />}{paused ? "Retomar movimento" : "Pausar para explorar"}</button></div>}
+      {animate && showControls && (
+        <div className={styles.controls}>
+          <button
+            type="button"
+            onClick={() => setPaused(!paused)}
+            aria-label={paused ? "Retomar portfólio" : "Pausar portfólio"}
+          >
+            {paused ? <Play size={15} /> : <Pause size={15} />}
+            {paused ? "Retomar movimento" : "Pausar para explorar"}
+          </button>
+        </div>
+      )}
       <div className={styles.fadeLeft} aria-hidden />
       <div className={styles.fadeRight} aria-hidden />
 
@@ -130,7 +148,8 @@ export function PortfolioCarousel({
           <div
             className={cn(
               styles.marqueeTrack,
-              styles.marqueeTrackAnimate
+              styles.marqueeTrackAnimate,
+              reverse && styles.marqueeTrackReverse
             )}
           >
             <div className={styles.marqueeGroup}>

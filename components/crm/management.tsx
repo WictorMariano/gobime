@@ -1,5 +1,6 @@
 'use client';
-import { cents, money, netPayments, today } from '@/lib/helpers';
+import { equalInstallments } from '@/lib/domain';
+import { monthDate, cents, money, netPayments, today } from '@/lib/helpers';
 import type { Company, Sale } from '@/lib/types';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -105,11 +106,13 @@ export function SaleEditForm({
   const total = invoices.reduce((sum, i) => sum + cents(i.amount), 0);
   const invalid =
     total !== cents(v.value) ||
-    invoices.some((i) => cents(i.amount) < netPayments(s, i.id));
+    invoices.some((i) => cents(i.amount) <= 0 || cents(i.amount) < netPayments(s, i.id)) ||
+    (v.recurring && (!v.recurringStart || cents(v.recurringAmount) <= 0));
   return (
     <form
       onSubmit={async (e) => {
         e.preventDefault();
+        if (invalid) return;
         if (
           await run(
             'sale.update',
@@ -121,6 +124,7 @@ export function SaleEditForm({
               recurringStart: v.recurring ? v.recurringStart : '',
               invoices: invoices.map((i) => ({
                 ...i,
+                id: i.id.startsWith('new:') ? undefined : i.id,
                 amount: cents(i.amount),
               })),
             },
@@ -186,6 +190,16 @@ export function SaleEditForm({
         />
       </div>
       <h3 className="form-section">Parcelas e vencimentos</h3>
+      <Choice label="Quantidade de parcelas" value={String(invoices.length)} onChange={value => {
+        const fixed = invoices.filter(i => s.payments.some(p => p.targetId === i.id));
+        const remaining = cents(v.value) - fixed.reduce((n, i) => n + cents(i.amount), 0);
+        const count = Number(value) - fixed.length;
+        if (count <= 0 || remaining < count) return;
+        const firstDue = invoices.find(i => !fixed.includes(i))?.dueDate || today();
+        setInvoices([...fixed, ...equalInstallments(remaining, count, firstDue).map(i => ({ id: 'new:' + crypto.randomUUID(), amount: String(i.amount / 100), dueDate: i.dueDate }))]);
+      }} options={Array.from({length: 60}, (_,i) => i + 1).filter(n => n > invoices.filter(i => s.payments.some(p => p.targetId === i.id)).length || n === invoices.length).map(n => ({value: String(n), label: n === 1 ? 'À vista' : n + ' vezes'}))} />
+      <Btn type="button" disabled={invoices.length >= 60} onClick={() => setInvoices([...invoices, { id: 'new:' + crypto.randomUUID(), amount: '', dueDate: monthDate(invoices.at(-1)?.dueDate || today(), 1) }])}>Adicionar parcela</Btn>
+      <p className="form-note">Até 60 parcelas. Ajuste os valores e o total preservando os recebimentos registrados.</p>
       {invoices.map((i, index) => (
         <div className="form-grid" key={i.id}>
           <Field
@@ -214,6 +228,7 @@ export function SaleEditForm({
           />
         </div>
       ))}
+      <Choice label="Remover parcela sem recebimentos" value="" onChange={id => setInvoices(invoices.filter(i => i.id !== id))} options={[{value: '', label: 'Selecione uma parcela para remover'}, ...invoices.filter(i => invoices.length > 1 && !s.payments.some(p => p.targetId === i.id)).map(i => ({value: i.id, label: 'Parcela ' + (invoices.indexOf(i) + 1)}))]} />
       <p className={invalid ? 'red-text' : 'form-note'} aria-live="polite">
         Soma das parcelas: {money(total)}.{' '}
         {invalid

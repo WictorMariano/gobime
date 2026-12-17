@@ -7,6 +7,7 @@ import { useState } from 'react';
 import type { PageActions } from './actions';
 import { Badge, Btn, Choice, Field, Metric, Nothing, SearchField, ViewTabs, download } from './ui';
 import { useWorkspace } from './workspace';
+import { Payroll } from './payroll';
 
 export function Finance({ open, detail }: PageActions) {
   const { snapshot, run, busy } = useWorkspace();
@@ -67,13 +68,15 @@ export function Finance({ open, detail }: PageActions) {
       <button className="finance-summary-button" onClick={() => open({ kind: 'metric', metricScope: { metric: 'sold', month } })}>Vendas do mês <strong>{money(k.sold - k.adjustments)}</strong></button>
       <button className="finance-summary-button" onClick={() => open({ kind: 'metric', metricScope: { metric: 'mrr', month } })}>MRR atual <strong>{money(mrr)}</strong></button>
     </div>
-    {metric && <div className="finance-drilldown" role="status"><div><strong>{titles[metric]}</strong><p>{metric === 'cash' || metric === 'receivable' ? 'Todos os meses' : 'Competência ' + month.slice(5) + '/' + month.slice(0, 4)} · Total {money(totals[metric])}</p></div><Btn onClick={() => setMetric('')}>Voltar à visão geral</Btn></div>}
+    {metric && <div className="finance-drilldown" aria-live="polite"><div><strong>{titles[metric]}</strong><p>{metric === 'cash' || metric === 'receivable' ? 'Todos os meses' : 'Competência ' + month.slice(5) + '/' + month.slice(0, 4)} · Total {money(totals[metric])}</p></div><Btn onClick={() => setMetric('')}>Voltar à visão geral</Btn></div>}
     <ViewTabs value={tab} onChange={changeTab} items={[
       { id: 'receber', label: 'Contas a receber', count: s.invoices.filter(x => balance(s, x) > 0).length },
       { id: 'pagar', label: 'Contas a pagar', count: s.expenses.filter(x => balance(s, x) > 0).length },
       { id: 'recorrencias', label: 'Recorrências mensais', count: recurrences.length },
       { id: 'caixa', label: 'Extrato de caixa' },
+      { id: 'folha', label: 'Pró-labore e folha' },
     ]} />
+    {tab === 'folha' ? <Payroll open={open} /> : <>
     <div className="filter-bar">
       <SearchField value={q} onChange={setQ} placeholder="Buscar lançamento, cliente ou serviço..." />
       {tab !== 'caixa' && tab !== 'recorrencias' && <>
@@ -145,6 +148,7 @@ export function Finance({ open, detail }: PageActions) {
       </TableBody></Table>}
       {!(tab === 'caixa' ? movements : tab === 'recorrencias' ? recurrences : rows).length && <Nothing title="Nenhum lançamento neste filtro." description="Revise as datas, a situação e a busca. As recorrências aparecem por competência mensal." />}
     </div>
+    </>}
     <p className="page-note">Recorrência gera contas a receber; dinheiro só entra quando um recebimento é registrado. Ao excluir um movimento, o saldo é recalculado e a alteração permanece no histórico.</p>
   </>;
 }

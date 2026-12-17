@@ -6,6 +6,7 @@ import { useState, type CSSProperties, type PointerEvent } from "react";
 
 import { BalancedText } from "@/site/components/studio/BalancedHeading";
 import { BackgroundOrbs } from "@/site/components/BackgroundOrbs";
+import { FunnelPurposeSection } from "@/site/components/FunnelPurposeSection";
 import { SiteFooter } from "@/site/components/SiteFooter";
 import { SiteHeader } from "@/site/components/SiteHeader";
 import { HeroPrismCta } from "@/site/components/ui/HeroPrismCta";
@@ -245,6 +246,10 @@ export function PacotesAtomicosPage() {
           <div className="mt-5 text-sm leading-relaxed text-zinc-400 sm:text-base">
             <BulletList items={data.goals} />
           </div>
+        </section>
+
+        <section className="r-process-embed mt-16" aria-labelledby="etapas-funil">
+          <FunnelPurposeSection />
         </section>
 
         <section aria-labelledby="pacotes" className="mt-10">

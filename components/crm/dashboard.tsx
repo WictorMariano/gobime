@@ -57,7 +57,8 @@ export function Dashboard({ open, detail }: PageActions) {
   const tasks = s.tasks
     .filter((t) => !t.done && projects.some((p) => p.id === t.projectId))
     .sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
-  const due = prospectingQueues(s).due;
+  const prospectingEnabled = s.settings.prospectingEnabled !== false;
+  const due = prospectingEnabled ? prospectingQueues(s).due : [];
   const invoices = s.invoices.filter(
     (i) => i.dueDate <= today() && balance(s, i) > 0,
   );
@@ -116,7 +117,13 @@ export function Dashboard({ open, detail }: PageActions) {
           icon={Target}
         />
       </div>
-      <div className="dashboard-middle">
+      <div className="metric-grid">
+        <Metric label="Saldo de caixa" value={money(k.cash)} note="Após despesas e retiradas" icon={CircleDollarSign} onClick={() => open({ kind: 'metric', metricScope: { metric: 'cash' } })} />
+        <Metric label="A receber" value={money(k.receivable)} note={money(k.overdue) + ' em atraso'} icon={CircleDollarSign} onClick={() => open({ kind: 'metric', metricScope: { metric: 'receivable' } })} />
+        <Metric label="A pagar" value={money(k.payable)} note="Compromissos em aberto" icon={CircleDollarSign} onClick={() => open({ kind: 'metric', metricScope: { metric: 'payable' } })} />
+        <Metric label="Ticket médio do mês" value={money(Math.round(s.sales.filter(x => x.status === 'active' && !x.deletedAt && x.closedAt.startsWith(month)).reduce((n, x) => n + x.value, 0) / (s.sales.filter(x => x.status === 'active' && !x.deletedAt && x.closedAt.startsWith(month)).length || 1)))} note="Vendas ativas no período" icon={TrendingUp} />
+      </div>
+      <div className="dashboard-middle" style={!prospectingEnabled ? { gridTemplateColumns: '1fr' } : undefined}>
         <section className="panel">
           <div className="panel-head">
             <div>
@@ -206,10 +213,10 @@ export function Dashboard({ open, detail }: PageActions) {
                     type="monotone"
                     dataKey="recebido"
                     name="Recebido"
-                    stroke="var(--muted-foreground)"
-                    strokeWidth={2}
+                    stroke="#3b82f6"
+                    strokeWidth={2.5}
                     fill="none"
-                    strokeDasharray="4 5"
+
                   />
                   <Area
                     type="monotone"
@@ -236,7 +243,7 @@ export function Dashboard({ open, detail }: PageActions) {
             </span>
           </div>
         </section>
-        <section className="panel mission-panel">
+        {prospectingEnabled && <section className="panel mission-panel">
           <div className="mission-top">
             <h2>Uma conversa de cada vez</h2>
             <span className="mini-tag">MISSÃO DO DIA</span>
@@ -277,7 +284,7 @@ export function Dashboard({ open, detail }: PageActions) {
             <Flame size={14} />
             Uma abordagem ao decisor por negócio / dia.
           </div>
-        </section>
+        </section>}
       </div>
       <div className="dashboard-bottom">
         <section className="panel" id="prioridades">
@@ -288,10 +295,10 @@ export function Dashboard({ open, detail }: PageActions) {
                 Conversas, tarefas e recebimentos pendentes
               </p>
             </div>
-            <Link className="text-link" href="/crm/prospeccao">
+            {prospectingEnabled && <Link className="text-link" href="/crm/prospeccao">
               Prospecção
               <ArrowUpRight size={14} />
-            </Link>
+            </Link>}
           </div>
           <div className="task-list">
             {due.slice(0, 2).map((o) => (

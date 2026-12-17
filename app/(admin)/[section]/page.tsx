@@ -5,6 +5,7 @@ const sections = [
   'leads',
   'clientes',
   'vendas',
+  'scripts-venda',
   'projetos',
   'projetos-pessoais',
   'orcamentos',

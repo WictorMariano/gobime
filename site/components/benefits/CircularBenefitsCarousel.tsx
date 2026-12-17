@@ -20,7 +20,6 @@ import styles from "@/site/components/benefits/benefits-carousel.module.css";
 import compraPeloCelularImage from "@/site/img icones 2/compra pelo celular.png";
 import dashboardLaptopImage from "@/site/img icones 2/Dashboard laptop.png";
 import conversaDiretaImage from "@/site/imagens porque gobime/conversa direta.png";
-import escalaRitmoImage from "@/site/imagens porque gobime/escala.png";
 import { cn } from "@/site/lib/cn";
 
 export type BenefitCarouselItem = {
@@ -49,7 +48,6 @@ const benefitImagesById = {
   1: dashboardLaptopImage,
   2: conversaDiretaImage,
   3: compraPeloCelularImage,
-  4: escalaRitmoImage,
 } satisfies Record<number, StaticImageData>;
 
 function calculateGap(width: number) {
@@ -235,7 +233,8 @@ export function CircularBenefitsCarousel({
             const hasImage = Boolean(imageSrc);
             const imageClass = cn(
               styles.cardImage,
-              item.id === 4 && styles.cardImageRitmo
+              item.imageFit === "contain" && styles.cardImageFitContain,
+              item.id === 4 && item.imageFit !== "contain" && styles.cardImageRitmo
             );
 
             return (
@@ -293,10 +292,6 @@ export function CircularBenefitsCarousel({
               exit="exit"
               transition={{ duration: 0.35, ease: "easeInOut" }}
             >
-              <p className={styles.step}>
-                {String(activeIndex + 1).padStart(2, "0")} /{" "}
-                {String(length).padStart(2, "0")}
-              </p>
               <h3 className={styles.title}>{active.title}</h3>
               <p className={styles.tagline}>{active.tagline}</p>
               {reduceMotion ? (

@@ -49,7 +49,9 @@ import {
   ChevronRight,
   Columns3,
   LayoutDashboard,
+  MapPin,
   LoaderCircle,
+  MessageCircle,
   MessagesSquare,
   Plus,
   RefreshCw,
@@ -89,13 +91,17 @@ import { ThemeToggle } from './crm/theme';
 import { Btn, Nothing } from './crm/ui';
 import { useWorkspace } from './crm/workspace';
 import { Briefings } from './crm/briefings';
+import { SalesScripts } from './crm/sales-scripts';
+import { MapsCapture } from './crm/maps-capture';
 const navigation = [
   ['visao-geral', 'Visão geral', LayoutDashboard],
   ['briefings', 'Briefings', MessagesSquare],
   ['prospeccao', 'Prospecção', Target],
+  ['captacao', 'Captação no Maps', MapPin],
   ['leads', 'Leads', UserRoundSearch],
   ['clientes', 'Clientes', Users],
   ['vendas', 'Vendas', BriefcaseBusiness],
+  ['scripts-venda', 'Scripts de venda', MessageCircle],
   ['projetos', 'Projetos', Columns3],
   ['financeiro', 'Financeiro', Wallet],
   ['agenda', 'Agenda', CalendarDays],
@@ -107,6 +113,10 @@ const navigation = [
   ['configuracoes', 'Configurações', Settings2],
 ] as const;
 const descriptions: Record<string, [string, string]> = {
+  captacao: [
+    'Seu próximo cliente está por perto',
+    'Encontre negócios no Google Maps e leve os contatos certos para seus leads.',
+  ],
   briefings: [
     'Briefings dos clientes',
     'As respostas do site, prontas para sua análise.',
@@ -142,6 +152,10 @@ const descriptions: Record<string, [string, string]> = {
   vendas: [
     'Negócios que viraram realidade',
     'Contratos, valores e entregas conectados ao seu próximo crescimento.',
+  ],
+  'scripts-venda': [
+    'Scripts prontos para o WhatsApp',
+    'Copie, personalize e envie. Organize por etapa e grave as variações que funcionam.',
   ],
   projetos: [
     'Projetos em movimento',
@@ -195,6 +209,7 @@ const modalTitles: Record<string, string> = {
   expense: 'Nova despesa',
   structure: 'Revisar estrutura',
   template: 'Modelo de abordagem',
+  'sales-script': 'Script de venda',
   reverse: 'Estornar movimentação',
   reschedule: 'Reagendar vencimento',
   'cancel-sale': 'Cancelar venda',
@@ -262,7 +277,9 @@ export default function Gobime({ section }: { section: string }) {
       </div>
     );
   const s = snapshot?.state;
-  const due = s ? prospectingQueues(s).due : [];
+  const prospectingEnabled = s?.settings.prospectingEnabled !== false;
+  const visibleNavigation = navigation.filter(([key]) => key !== 'prospeccao' || prospectingEnabled);
+  const due = s && prospectingEnabled ? prospectingQueues(s).due : [];
   const lateProjects =
     s?.projects.filter(
       (p) =>
@@ -451,6 +468,13 @@ export default function Gobime({ section }: { section: string }) {
             onClose={onClose}
           />
         );
+      case 'sales-script':
+        return (
+          <Forms.SalesScriptForm
+            script={s.salesScripts.find((x) => x.id === id)}
+            onClose={onClose}
+          />
+        );
       case 'meeting':
         return (
           <Forms.MeetingForm
@@ -495,7 +519,7 @@ export default function Gobime({ section }: { section: string }) {
             <ChevronDown size={14} className="ml-auto muted" />
           </Link>
           <div className="nav-label">WORKSPACE</div>
-          {navigation.slice(0, 9).map(([key, name, Icon]) => (
+          {visibleNavigation.filter(([key]) => !['projetos-pessoais', 'orcamentos', 'portfolio', 'estrutura', 'copywriting', 'configuracoes'].includes(key)).map(([key, name, Icon]) => (
             <Link
               key={key}
               href={key === 'visao-geral' ? '/crm' : '/crm/' + key}
@@ -510,7 +534,7 @@ export default function Gobime({ section }: { section: string }) {
             </Link>
           ))}
           <div className="nav-label mt-5">ORGANIZAÇÃO</div>
-          {navigation.slice(9).map(([key, name, Icon]) => (
+          {visibleNavigation.filter(([key]) => ['projetos-pessoais', 'orcamentos', 'portfolio', 'estrutura', 'copywriting', 'configuracoes'].includes(key)).map(([key, name, Icon]) => (
             <Link
               key={key}
               href={'/crm/' + key}
@@ -595,8 +619,10 @@ export default function Gobime({ section }: { section: string }) {
                 'projetos-pessoais',
                 'configuracoes',
                 'briefings',
+                'captacao',
                 'estrutura',
                 'copywriting',
+                'scripts-venda',
                 'orcamentos',
               ].includes(section) && (
                 <Btn
@@ -664,8 +690,9 @@ export default function Gobime({ section }: { section: string }) {
           ) : (
             <>
               {section === 'briefings' && <Briefings />}
+              {section === 'captacao' && <MapsCapture />}
               {section === 'visao-geral' && <Dashboard {...actions} />}{' '}
-              {section === 'prospeccao' && <Prospecting {...actions} />}{' '}
+              {section === 'prospeccao' && (prospectingEnabled ? <Prospecting {...actions} /> : <div className="panel"><h2>Prospecção desabilitada</h2><p>Seus registros foram preservados.</p><Link className="btn" href="/crm/configuracoes">Abrir configurações</Link></div>)}{' '}
               {(section === 'leads' || section === 'clientes') && (
                 <Directory
                   key={section}
@@ -674,6 +701,7 @@ export default function Gobime({ section }: { section: string }) {
                 />
               )}{' '}
               {section === 'vendas' && <Sales {...actions} />}{' '}
+              {section === 'scripts-venda' && <SalesScripts {...actions} />}{' '}
               {section === 'projetos' && <Projects {...actions} />}{' '}
               {section === 'projetos-pessoais' && (
                 <InternalProjects {...actions} />
@@ -876,7 +904,7 @@ export default function Gobime({ section }: { section: string }) {
           <CommandList>
             <CommandEmpty>Nenhum resultado encontrado.</CommandEmpty>
             <CommandGroup heading="Navegar">
-              {navigation.map(([key, name, Icon]) => (
+              {visibleNavigation.map(([key, name, Icon]) => (
                 <CommandItem
                   key={key}
                   onSelect={() => {

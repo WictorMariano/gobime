@@ -1,0 +1,581 @@
+.capture {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.capture .searchPanel {
+  padding: 22px 24px;
+  overflow: visible;
+}
+
+.sectionHeader,
+.resultHeader,
+.historyHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sectionHeader h2,
+.resultHeader h2,
+.historyHeader h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.subtitle,
+.hint,
+.date,
+.emptyHint {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+}
+
+.searchForm {
+  margin-top: 20px;
+}
+
+.searchFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 150px auto;
+  align-items: end;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.capture .action {
+  min-height: 40px;
+}
+
+.nativeSelect {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 9px 30px 9px 12px;
+  border: 1px solid var(--input);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.hint {
+  margin: 10px 0 0;
+}
+
+.moreOptions {
+  flex-shrink: 0;
+}
+
+.menu {
+  min-width: 220px;
+}
+
+.menuItem {
+  min-height: 40px;
+  padding: 10px 12px;
+}
+
+.notice,
+.success,
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.notice > svg,
+.success > svg,
+.error > svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.notice {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.error {
+  background: var(--card);
+  color: var(--destructive);
+  border-color: color-mix(in srgb, var(--destructive) 35%, var(--border));
+}
+
+.success {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.feedback {
+  margin-top: 16px;
+}
+
+.capture .metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.workArea {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 20px;
+  align-items: start;
+  min-width: 0;
+}
+
+.results,
+.history {
+  min-width: 0;
+}
+
+.resultHeader {
+  flex-wrap: wrap;
+}
+
+.resultTitle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sourceTitle {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.date {
+  display: block;
+  margin-top: 4px;
+}
+
+.resultActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.capture .filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(155px, auto);
+  align-items: end;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0 0 16px;
+}
+
+.capture .filters > div {
+  min-width: 0;
+}
+
+.filterLabel {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.selectionBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.selectionInfo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted-foreground);
+}
+
+.selectionInfo strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.selectAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.capture .tablePanel {
+  overflow: visible;
+}
+
+.capture .tablePanel :global([data-slot='table-container']) {
+  border-radius: 8px;
+}
+
+.capture .tablePanel .resultsTable th,
+.capture .tablePanel .resultsTable td {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+.capture .tablePanel .resultsTable td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.capture .tablePanel .resultsTable .checkCell {
+  width: 44px;
+  padding: 8px 4px 8px 10px;
+}
+
+.placeName {
+  display: block;
+  margin: 0;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.placeMeta {
+  margin: 4px 0 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.placePhone {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.badges,
+.links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.badges {
+  margin-top: 7px;
+}
+
+.badges :global(.status-badge) {
+  white-space: normal;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 7px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--foreground);
+  background: var(--card);
+  font-size: 12px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--accent-foreground);
+  background: var(--accent);
+}
+
+.checkTarget {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.capture .selectedRow {
+  background: var(--accent);
+}
+
+.mobileResults {
+  display: none;
+}
+
+.resultCard {
+  padding: 16px;
+}
+
+.cardHeading {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.cardHeading > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.cardHeading .checkTarget {
+  flex-shrink: 0;
+  margin-top: -7px;
+}
+
+.cardContact {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.capture .history {
+  padding: 18px 16px;
+}
+
+.historyHeader {
+  align-items: center;
+  gap: 8px;
+}
+
+.historyHeader h2 {
+  font-size: 14px;
+}
+
+.capture .reload {
+  width: 36px;
+  min-height: 36px;
+  padding: 6px;
+}
+
+.historyList {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyItem {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+}
+
+.historyItem:hover {
+  background: var(--muted);
+}
+
+.historyItem[aria-current='true'] {
+  border-color: var(--border);
+  background: var(--muted);
+}
+
+.historyItem strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.historyMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.emptyHint {
+  margin: 14px 0 0;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 140px;
+  padding: 20px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.paginationActions {
+  display: flex;
+  gap: 8px;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1250px) {
+  .searchFields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .workArea {
+    grid-template-columns: minmax(0, 1fr) 235px;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .workArea {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .historyList {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .capture {
+    gap: 16px;
+  }
+
+  .capture .searchPanel {
+    padding: 18px 16px;
+  }
+
+  .sectionHeader {
+    gap: 8px;
+  }
+
+  .searchFields,
+  .capture .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .capture .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .capture .metrics :global(.metric) {
+    padding: 14px;
+  }
+
+  .capture .action,
+  .nativeSelect,
+  .capture .searchFields input,
+  .capture .filters input,
+  .capture .reload,
+  .link {
+    min-height: 44px;
+  }
+
+  .capture .searchFields input,
+  .capture .filters input,
+  .nativeSelect {
+    font-size: 16px;
+  }
+
+  .capture .reload {
+    width: 44px;
+  }
+
+  .capture .tablePanel {
+    display: none;
+  }
+
+  .mobileResults {
+    display: grid;
+    gap: 12px;
+  }
+
+  .selectionBar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .resultActions {
+    width: 100%;
+  }
+
+  .resultActions > button {
+    flex: 1 1 auto;
+  }
+
+  .selectAll,
+  .checkTarget {
+    min-height: 44px;
+  }
+
+  .historyList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}

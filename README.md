@@ -1,12 +1,12 @@
 # Gobime — Site e CRM
 
-O site público e o CRM agora são executados neste projeto. Acesse `/` para o site, `/login` para entrar e `/crm/briefings` para analisar os formulários recebidos. O [guia da integração](../docs/INTEGRACAO-SITE-CRM.md) contém as páginas preservadas, o teste local e as instruções de implantação.
+O site público e o CRM agora são executados neste projeto. Acesse `/` para o site, `/login` para entrar e `/crm/briefings` para analisar os formulários recebidos.
 
 Plataforma privada de gestão comercial e operacional da Gobime. Reúne prospecção, leads, clientes, vendas, projetos, financeiro, agenda, estrutura digital e biblioteca de copywriting.
 
 ## Execução
 
-Requer Node.js 24 LTS e npm.
+Requer Node.js 24 LTS e npm. No Windows, abra `iniciar-gobime.cmd` na raiz do repositório para preparar o banco local e iniciar o servidor.
 
 ```sh
 npm ci
@@ -22,9 +22,9 @@ npm run test:integration
 
 ## Dados e acesso
 
-A aplicação usa D1 para registros e R2 para anexos. Na execução local, os dados ativos ficam em `.wrangler/state`. O primeiro acesso em `/login` permite criar o único administrador no servidor de desenvolvimento local. Em produção, essa configuração exige um segredo no servidor. As rotas administrativas exigem autenticação; as páginas públicas e o recebimento de briefings permitem visitantes anônimos. No endereço Sites, o acesso continua privado e usa a conta do proprietário já autorizada. Em uma hospedagem pública própria, use o login por senha e mantenha GOBIME_TRUST_SITES_AUTH desativado.
+A aplicação usa D1 para registros e R2 para anexos. Na execução local, os dados ativos ficam em `.wrangler/state`. O primeiro acesso em `/login` permite criar o único administrador no servidor de desenvolvimento local. Em produção, essa configuração exige um segredo no servidor. As rotas administrativas exigem autenticação; as páginas públicas e o recebimento de briefings permitem visitantes anônimos. Para habilitar o acesso opcional pela conta do ChatGPT no Sites, defina o e-mail autorizado em `GOBIME_ADMIN_EMAIL` e habilite `GOBIME_TRUST_SITES_AUTH` no ambiente do servidor. Fora do Sites, mantenha essa opção desativada e use o login por senha.
 
-A antiga base SQLite permanece em `data/gobime.sqlite` como cópia local e não entra no pacote online. O servidor hospedado aplica as mesmas regras de domínio e usa revisão otimista e chaves de idempotência para evitar duplicações.
+O repositório inclui as migrações. Os dados de produção, anexos e credenciais ficam fora do Git. O servidor hospedado aplica as mesmas regras de domínio e usa revisão otimista e chaves de idempotência para evitar duplicações.
 
 ## Fluxos principais
 

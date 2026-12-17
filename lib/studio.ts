@@ -22,7 +22,7 @@ export const estimateSchema = z
     contingencyPercent: z.number().min(0).max(100),
     taxPercent: z.number().min(0).max(99),
     marginPercent: z.number().min(0).max(99),
-    installments: z.number().int().min(1).max(5),
+    installments: z.number().int().min(1).max(60),
     recurringAmount: moneyInput,
     notes: z.string().max(4000).default(''),
   })

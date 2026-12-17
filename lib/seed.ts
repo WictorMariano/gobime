@@ -1,5 +1,6 @@
 import { addDays, monthDate, today } from './helpers.ts';
 import { materializeRecurringInvoices } from './finance-ledger.ts';
+import { mergeSalesScripts } from './sales-scripts-catalog.ts';
 import type { AppState, Opportunity, ProjectStage } from './types.ts';
 export function emptyState(): AppState {
   return {
@@ -7,6 +8,7 @@ export function emptyState(): AppState {
     demo: false,
     settings: {
       companyName: 'Gobime Studio',
+      prospectingEnabled: true,
       owner: 'Gestor Gobime',
       dailyGoal: 7,
       monthlyGoal: 4000000,
@@ -34,6 +36,7 @@ export function emptyState(): AppState {
     internalTags: [],
     estimates: [],
     portfolio: [],
+    salesScripts: [],
     audit: [],
     structure: [
       {
@@ -153,6 +156,7 @@ export function normalizeState(raw: AppState): AppState {
     internalTags: raw.internalTags || [],
     estimates: raw.estimates || [],
     portfolio: raw.portfolio || [],
+    salesScripts: mergeSalesScripts(raw.salesScripts || []),
     invoices: (raw.invoices || []).map(invoice => ({ ...invoice })),
     opportunities: (raw.opportunities || []).map((opportunity) => ({
       ...opportunity,

@@ -375,7 +375,7 @@ export function SaleForm({
           }}
           options={[
             { value: '1', label: 'À vista' },
-            ...[2, 3, 4, 5].map((n) => ({
+            ...Array.from({ length: 59 }, (_, i) => i + 2).map((n) => ({
               value: String(n),
               label: `Parcelado em ${n} vezes`,
             })),

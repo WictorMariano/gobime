@@ -1,0 +1,377 @@
+.page {
+  color: var(--public-text);
+}
+
+.hero {
+  padding: 132px 0 88px;
+  border-bottom: 1px solid var(--public-border-soft);
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.65fr);
+  gap: 64px 48px;
+  align-items: start;
+}
+
+.heroCopy h1 {
+  margin: 0;
+  max-width: 16ch;
+  font-size: clamp(40px, 6.2vw, 76px);
+  font-weight: 550;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+}
+
+.heroCopy p {
+  margin: 22px 0 0;
+  max-width: 46ch;
+  color: var(--public-copy);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.heroCopy :global(.r-actions) {
+  margin-top: 32px;
+}
+
+.heroUses {
+  margin: 0;
+  padding: 10px 0 0 28px;
+  border-left: 2px solid var(--gobime-green);
+  list-style: none;
+}
+
+:global([data-public-theme='light']) .heroUses {
+  border-left-color: #1d7a18;
+}
+
+.heroUses li {
+  color: var(--public-text);
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 520;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.heroUses li + li {
+  margin-top: 10px;
+}
+
+.band {
+  padding: 96px 0;
+}
+
+.bandAlt {
+  padding: 96px 0;
+  background: var(--public-panel);
+}
+
+.asymmetric {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 56px 72px;
+  align-items: start;
+}
+
+.asymmetricFlip {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+}
+
+.blockHead {
+  position: sticky;
+  top: 108px;
+}
+
+.kicker {
+  margin: 0 0 12px;
+  color: var(--gobime-green);
+  font-size: 14px;
+  font-weight: 620;
+}
+
+:global([data-public-theme='light']) .kicker {
+  color: #1d7a18;
+}
+
+.blockHead h2,
+.stack h2,
+.stepsHead h2 {
+  margin: 0;
+  max-width: 18ch;
+  font-size: clamp(28px, 4vw, 46px);
+  font-weight: 550;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.blockHead p,
+.stackLead,
+.stepsHead p {
+  margin: 16px 0 0;
+  max-width: 42ch;
+  color: var(--public-copy);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.dense {
+  display: grid;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dense li {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--public-border-soft);
+}
+
+.dense li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.dense strong {
+  font-size: 18px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+
+.dense span {
+  color: var(--public-copy);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.stack {
+  padding: 96px 0;
+}
+
+.stackPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.stackPair article {
+  padding: 28px 26px;
+  border: 1px solid var(--public-border);
+  border-radius: 18px;
+  background: var(--public-panel);
+}
+
+.stackPair h3 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.stackPair p {
+  margin: 0;
+  color: var(--public-copy);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.steps {
+  padding: 96px 0 40px;
+  background: var(--public-panel);
+}
+
+.stepsHead {
+  max-width: 640px;
+  margin-bottom: 48px;
+}
+
+.stepList {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepList li {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.stepList span {
+  color: var(--gobime-green);
+  font-size: 13px;
+  font-weight: 680;
+  letter-spacing: 0.08em;
+}
+
+:global([data-public-theme='light']) .stepList span {
+  color: #1d7a18;
+}
+
+.stepList h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.stepList p {
+  margin: 0;
+  color: var(--public-copy);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.close {
+  padding: 104px 0 112px;
+  border-top: 1px solid var(--public-border-soft);
+  background:
+    linear-gradient(105deg, color-mix(in srgb, var(--gobime-green) 10%, transparent) 0%, transparent 46%),
+    var(--public-bg);
+}
+
+.closeGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(220px, 0.8fr);
+  gap: 64px 80px;
+  align-items: end;
+}
+
+.closeCopy h2 {
+  margin: 0;
+  max-width: 16ch;
+  font-size: clamp(36px, 5.4vw, 64px);
+  font-weight: 550;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+}
+
+.closeLine {
+  margin: 18px 0 0;
+  max-width: 18ch;
+  color: var(--gobime-green);
+  font-size: clamp(22px, 2.6vw, 32px);
+  font-weight: 520;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+:global([data-public-theme='light']) .closeLine {
+  color: #1d7a18;
+}
+
+.closeLead {
+  margin: 22px 0 0;
+  max-width: 46ch;
+  color: var(--public-copy);
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.closeCopy :global(.r-actions) {
+  margin-top: 32px;
+}
+
+.closeSignals {
+  margin: 0;
+  padding: 6px 0 0 28px;
+  border-left: 2px solid var(--gobime-green);
+  list-style: none;
+}
+
+:global([data-public-theme='light']) .closeSignals {
+  border-left-color: #1d7a18;
+}
+
+.closeSignals li + li {
+  margin-top: 22px;
+}
+
+.closeSignals strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+
+.closeSignals span {
+  display: block;
+  margin-top: 6px;
+  color: var(--public-copy);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+@media (max-width: 1000px) {
+  .heroGrid,
+  .asymmetric,
+  .asymmetricFlip,
+  .stackPair,
+  .stepList,
+  .closeGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .heroUses {
+    padding-left: 0;
+    padding-top: 8px;
+    border-left: 0;
+    border-top: 2px solid var(--gobime-green);
+  }
+
+  :global([data-public-theme='light']) .heroUses {
+    border-top-color: #1d7a18;
+  }
+
+  .heroUses li {
+    display: inline;
+    margin-right: 16px;
+  }
+
+  .heroUses li + li {
+    margin-top: 0;
+  }
+
+  .blockHead {
+    position: static;
+  }
+
+  .closeSignals {
+    padding-left: 0;
+    padding-top: 8px;
+    border-left: 0;
+    border-top: 2px solid var(--gobime-green);
+  }
+
+  :global([data-public-theme='light']) .closeSignals {
+    border-top-color: #1d7a18;
+  }
+}
+
+@media (max-width: 680px) {
+  .hero,
+  .band,
+  .bandAlt,
+  .stack,
+  .steps,
+  .close {
+    padding-block: 72px;
+  }
+
+  .hero {
+    padding-top: 108px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blockHead {
+    position: static;
+  }
+}

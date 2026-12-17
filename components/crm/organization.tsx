@@ -571,6 +571,7 @@ export function Settings() {
             />
           </div>
           <div className="check-list">
+            <CheckField label="Habilitar área de prospecção" checked={v.prospectingEnabled !== false} onChange={(prospectingEnabled) => set({ ...v, prospectingEnabled })} />
             <CheckField
               label="Exigir contrato assinado ou dispensado antes de avançar a produção"
               checked={v.requireContract}

@@ -371,8 +371,8 @@ export function ClienteFinalCommercialPage() {
           <h2 className="r-maintenance-heading font-semibold text-white">
             <BalancedText text="Assessoria e manutenção" />
           </h2>
-          <p className="text-zinc-200/90">
-            Pagamento anual a vista recebe 15% de desconto.
+          <p style={{ color: "var(--public-copy)" }}>
+            Pagamento anual à vista recebe 15% de desconto.
           </p>
 
           <div className="pt-3">

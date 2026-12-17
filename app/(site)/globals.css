@@ -341,7 +341,12 @@ body {
   }
 }
 
-/* Footer — card de redes (Instagram, X, Discord + camada decorativa) */
+/* Footer: card de redes (Instagram, YouTube, Discord + camada decorativa) */
+.fsc-root {
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: rgba(0, 0, 0, 0.45) 0 14px 38px 0;
+}
+
 .fsc-bg {
   background-color: #101a16;
   background-image: linear-gradient(
@@ -354,6 +359,7 @@ body {
 
 .fsc-logo {
   transform: translate(50%, 50%);
+  color: #f4f3ef;
 }
 
 .fsc-box {
@@ -503,6 +509,41 @@ body {
 .fsc-root--static .fsc-logo {
   transform: translate(70px, -52px);
   letter-spacing: 0;
+}
+
+[data-public-theme='light'] .fsc-root {
+  border-color: color-mix(in srgb, #101114 14%, transparent);
+  box-shadow: 0 16px 36px -18px rgba(16, 17, 20, 0.18);
+}
+
+[data-public-theme='light'] .fsc-bg {
+  background-color: #eef2ea;
+  background-image: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(238, 242, 234, 0.88) 46%,
+    rgba(96, 248, 64, 0.12) 100%
+  );
+}
+
+[data-public-theme='light'] .fsc-logo {
+  color: #101114;
+}
+
+[data-public-theme='light'] .fsc-box {
+  border-top-color: rgba(16, 17, 20, 0.14);
+  border-right-color: rgba(16, 17, 20, 0.1);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: rgba(16, 17, 20, 0.08) -6px 8px 20px 0;
+}
+
+[data-public-theme='light'] .fsc-svg {
+  fill: #101114;
+}
+
+[data-public-theme='light'] .fsc-box:hover .fsc-svg {
+  fill: #101114;
+  filter: drop-shadow(0 0 6px rgba(35, 125, 32, 0.35));
 }
 
 /* Verde metálico — faixa "Começar agora" (serviços) e acentos */

@@ -157,7 +157,7 @@ void test('exclusão padrão de venda limpa o card mantendo financeiro e projeto
   start('vendas');
   await user.click(await screen.findByRole('button', { name: 'Excluir venda' }));
   const dialog = await screen.findByRole('dialog', { name: 'Excluir venda' });
-  assert.ok(within(dialog).getByText('Só limpar a lista — manter financeiro e projeto'));
+  assert.ok(within(dialog).getByText('Só limpar a lista e manter financeiro e projeto'));
   await user.type(within(dialog).getByLabelText('Motivo / observação *'), 'Limpar lista');
   await user.click(within(dialog).getByRole('button', { name: 'Confirmar operação' }));
   await waitFor(() => assert.ok(state.sales[0].deletedAt));
@@ -426,7 +426,7 @@ void test('portfólio registra trabalhos anteriores com valor, link e horas edit
   assert.equal(state.portfolio.length, 1);
   assert.equal(state.sales.length, 0);
 });
-void test('Nova venda cadastra cliente, cinco parcelas, upsell e recorrência no mesmo fluxo', async () => {
+void test('Nova venda cadastra cliente, dez parcelas, upsell e recorrência no mesmo fluxo', async () => {
   state = emptyState();
   const user = userEvent.setup();
   start('vendas');
@@ -455,16 +455,16 @@ void test('Nova venda cadastra cliente, cinco parcelas, upsell e recorrência no
     within(dialog).getByRole('combobox', { name: 'Condição de pagamento' }),
   );
   await user.click(
-    await screen.findByRole('option', { name: 'Parcelado em 5 vezes' }),
+    await screen.findByRole('option', { name: 'Parcelado em 10 vezes' }),
   );
-  assert.equal(within(dialog).getAllByLabelText(/Valor da parcela/).length, 5);
+  assert.equal(within(dialog).getAllByLabelText(/Valor da parcela/).length, 10);
   assert.equal(
     (
       within(dialog).getByLabelText(
         'Valor da parcela 1 (R$)',
       ) as HTMLInputElement
     ).value,
-    '300',
+    '150',
   );
   await user.click(
     within(dialog).getByRole('checkbox', {
@@ -486,9 +486,9 @@ void test('Nova venda cadastra cliente, cinco parcelas, upsell e recorrência no
   await waitFor(() => assert.equal(state.sales.length, 1));
   assert.equal(state.sales[0].value, 150000);
   assert.equal(state.sales[0].recurringAmount, 15000);
-  assert.equal(state.invoices.filter(i => i.kind !== 'recurrence').length, 5);
+  assert.equal(state.invoices.filter(i => i.kind !== 'recurrence').length, 10);
   assert.equal(state.invoices.filter(i => i.kind === 'recurrence').length, 1);
-  assert.equal(state.payments[0].amount, 30000);
+  assert.equal(state.payments[0].amount, 15000);
   assert.equal(state.projects.length, 1);
   assert.ok(state.opportunities.every((o) => o.stage === 'Ganho'));
   await waitFor(() =>
@@ -583,4 +583,28 @@ void test('modo claro e escuro alterna e persiste a preferência', async () => {
   await user.click(screen.getByRole('button', { name: 'Ativar modo claro' }));
   assert.equal(document.documentElement.classList.contains('dark'), false);
   assert.equal(localStorage.getItem('gobime.theme'), 'light');
+});
+
+void test('folha cadastra pró-labore pago e mostra a pessoa e situação', async () => {
+  state = emptyState();
+  const user = userEvent.setup();
+  start('financeiro');
+  await user.click(await screen.findByRole('tab', { name: 'Pró-labore e folha' }));
+  assert.equal((screen.getByLabelText('Pessoa que recebe') as HTMLInputElement).value, 'Victor Mariano');
+  await user.type(screen.getByLabelText('Valor da remuneração (R$)'), '1200');
+  await user.click(screen.getByRole('checkbox', { name: 'Pagamento já realizado' }));
+  await user.click(screen.getByRole('button', { name: 'Registrar remuneração' }));
+  await waitFor(() => assert.equal(state.expenses.length, 1));
+  assert.equal(state.payments.length, 1);
+  assert.ok(screen.getByText('Pago', {exact: true}));
+  assert.ok(screen.getByText('Victor Mariano', {selector: 'strong'}));
+});
+
+void test('prospecção desabilitada sai da navegação e mostra como reativar', async () => {
+  state = emptyState();
+  state.settings.prospectingEnabled = false;
+  start('prospeccao');
+  assert.ok(await screen.findByRole('heading', { name: 'Prospecção desabilitada' }));
+  assert.equal(screen.queryByRole('link', {name: /^Prospecção$/}),null);
+  assert.ok(screen.getByRole('link', {name: 'Abrir configurações'}));
 });

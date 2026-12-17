@@ -762,3 +762,13 @@ html.crm-root.dark {
 .financial-history-row small { display: block; margin-top: 4px; color: var(--muted-foreground); }
 .recurrence-box .check-field { margin-top: 16px; }
 @media(max-width:640px) { .finance-drilldown,.financial-history-row { flex-direction: column; align-items: flex-start; } }
+
+/* Commercial library and financial controls */
+.crm-root .legend-dot.second { background: #3b82f6; }
+.crm-root .sales-script-library { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.crm-root .sales-script-library .sales-script-grid { grid-template-columns: 1fr; }
+.crm-root .sales-script-preview summary { cursor: pointer; color: var(--primary); padding: 12px 0; }
+.crm-root .sales-script-preview summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.crm-root .payroll-section { display: grid; gap: 20px; }
+.crm-root .payroll-section > .panel { padding: 24px; }
+@media (max-width: 900px) { .crm-root .sales-script-library { grid-template-columns: 1fr; } }

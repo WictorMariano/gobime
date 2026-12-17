@@ -6,7 +6,7 @@ import {
 export const briefingIdVisualConfig = {
   id: "idvisual",
   storageKey: "gobime-briefing-idvisual-v1",
-  whatsappTitle: "Briefing Gobime — Identidade Visual",
+  whatsappTitle: "Briefing Gobime: Identidade Visual",
   whatsappIntro:
     "Olá, vim pelo site da Gobime e enviei meu briefing de identidade visual:\n\n",
   copy: {
@@ -161,7 +161,7 @@ export const briefingIdVisualConfig = {
         {
           id: "referencias",
           label: "2 a 4 referências visuais que você admira",
-          hint: "Marcas, sites ou Instagram — e o que gostou em cada uma",
+          hint: "Marcas, sites ou Instagram, e o que gostou em cada uma",
           type: "textarea",
           required: true,
           placeholder: "Links + o que te atraiu",
@@ -193,9 +193,9 @@ export const briefingIdVisualConfig = {
           type: "select",
           required: true,
           options: [
-            { value: "nao", label: "Não — preciso criar do zero" },
-            { value: "sim-manter", label: "Sim — quero manter e evoluir" },
-            { value: "sim-refazer", label: "Sim — mas quero refazer" },
+            { value: "nao", label: "Não. Preciso criar do zero" },
+            { value: "sim-manter", label: "Sim. Quero manter e evoluir" },
+            { value: "sim-refazer", label: "Sim, mas quero refazer" },
           ],
         },
         {
