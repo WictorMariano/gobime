@@ -1,4 +1,5 @@
 'use client';
+import { stageLabel } from '@/lib/products';
 import { prospectingQueues, financialMonths } from '@/lib/operations';
 import { Progress } from '@/components/ui/progress';
 import {
@@ -395,7 +396,7 @@ export function Dashboard({ open, detail }: PageActions) {
                       <span className="muted text-xs">{pct}%</span>
                     </div>
                     <p>
-                      {p.stage} · {fmtDate(p.dueDate)}
+                      {stageLabel(p)} · {fmtDate(p.dueDate)}
                     </p>
                     <Progress value={pct} />
                   </div>

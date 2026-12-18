@@ -1,4 +1,6 @@
 'use client';
+import { ProductPicker } from './product-picker';
+import { projectForProduct, stageLabel, workflowOf } from '@/lib/products';
 import { cents, money, netPayments, today } from '@/lib/helpers';
 import type { Company, Sale } from '@/lib/types';
 import Link from 'next/link';
@@ -82,6 +84,7 @@ export function SaleEditForm({
   const { snapshot, run, busy } = useWorkspace();
   const s = snapshot!.state;
   const [v, set] = useState({
+    productId: sale.productId,
     title: sale.title,
     scope: sale.scope,
     value: String(sale.value / 100),
@@ -93,6 +96,8 @@ export function SaleEditForm({
     initialCoversRecurring: sale.initialCoversRecurring || false,
     recurringApplyFrom: today().slice(0, 7) + '-01',
   });
+  const linkedProject=s.projects.find(p=>p.saleId===sale.id);
+  const target=linkedProject && projectForProduct(linkedProject,s.tasks,sale,s.products.find(p=>p.id===v.productId)).project;
   const [invoices, setInvoices] = useState(
     s.invoices
       .filter((i) => i.saleId === sale.id && i.kind !== 'recurrence')
@@ -134,6 +139,10 @@ export function SaleEditForm({
         {s.companies.find((c) => c.id === sale.companyId)?.name} · Recebimentos
         já registrados serão preservados.
       </p>
+      <ProductPicker sale={sale} label="Produto ou tipo de venda" productId={v.productId} project={linkedProject}
+        onChange={productId=>set({...v,productId})} />
+      {target && v.productId !== sale.productId &&
+        <p className="form-note">Após salvar, o projeto ficará em {workflowOf(target)} · {stageLabel(target)}.</p>}
       <div className="form-grid">
         <Field
           label="Serviço / título da venda"

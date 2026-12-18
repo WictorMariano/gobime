@@ -7,7 +7,16 @@ import {
   projectMoveBlockers,
   today,
 } from '@/lib/helpers';
-import { PROJECT_STAGES, type Project, type ProjectStage } from '@/lib/types';
+import type { Project, ProjectStage, Workflow } from '@/lib/types';
+import {
+  projectForProduct,
+  DEFAULT_WORKFLOW,
+  pipelineOf,
+  pipelines,
+  workflowOf,
+  workflowOptions,
+  stageLabel,
+} from '@/lib/products';
 import {
   closestCenter,
   DndContext,
@@ -43,6 +52,7 @@ import {
   Field,
   FormActions,
 } from './ui';
+import { ProductPicker } from './product-picker';
 import { useWorkspace } from './workspace';
 const keyboardCoordinates: KeyboardCoordinateGetter = (
   event,
@@ -55,7 +65,7 @@ const keyboardCoordinates: KeyboardCoordinateGetter = (
   );
   const index = Number(current.replace('column-', ''));
   const next = Math.min(
-    6,
+    context.droppableRects.size - 1,
     Math.max(0, index + (event.code === 'ArrowRight' ? 1 : -1)),
   );
   const rect = context.droppableRects.get('column-' + next);
@@ -77,6 +87,7 @@ function ProjectCard({
   const { snapshot } = useWorkspace();
   const s = snapshot!.state,
     c = s.companies.find((c) => c.id === p.companyId)!;
+  const productName = s.sales.find((x) => x.id === p.saleId)?.productName;
   const tasks = s.tasks.filter((t) => t.projectId === p.id),
     late =
       p.dueDate &&
@@ -87,7 +98,9 @@ function ProjectCard({
     <article className={'project-card ' + (overlay ? 'drag-overlay' : '')}>
       <div className="project-card-top">
         <Avatar name={c.name} color={c.color} />
-        <span className="muted">{p.service}</span>
+        <span className="muted" title={p.service}>
+          {productName || p.service}
+        </span>
         {handle}
       </div>
       <button className="project-title" onClick={() => detail('project', p.id)}>
@@ -111,10 +124,16 @@ function ProjectCard({
       <div className="project-card-footer">
         <span className={late ? 'red-text' : ''}>
           <CalendarDays size={13} />
-          {p.stage === 'Entregue' ? 'Entregue' : fmtDate(p.dueDate)}
+          {p.stage === 'Entregue' ? stageLabel(p) : fmtDate(p.dueDate)}
           {late ? ' · Atrasado' : ''}
         </span>
-        <Btn small disabled={p.condition === 'Cancelado'} onClick={() => open({ kind: 'project', id: p.id })}>Editar</Btn>
+        <Btn
+          small
+          disabled={p.condition === 'Cancelado'}
+          onClick={() => open({ kind: 'project', id: p.id })}
+        >
+          Editar
+        </Btn>
         <Btn
           small
           disabled={p.condition === 'Cancelado'}
@@ -136,7 +155,9 @@ function DraggableProject({
     useDraggable({
       id: project.id,
       disabled: busy || project.condition === 'Cancelado',
-      data: { column: 'column-' + PROJECT_STAGES.indexOf(project.stage) },
+      data: {
+        column: 'column-' + pipelineOf(project).stages.indexOf(project.stage),
+      },
     });
   return (
     <div
@@ -167,11 +188,17 @@ function DraggableProject({
   );
 }
 function Column({
+  label,
   stage,
   index,
   projects,
   ...actions
-}: { stage: ProjectStage; index: number; projects: Project[] } & PageActions) {
+}: {
+  label: string;
+  stage: ProjectStage;
+  index: number;
+  projects: Project[];
+} & PageActions) {
   const { setNodeRef, isOver } = useDroppable({
     id: 'column-' + index,
     data: { stage },
@@ -180,11 +207,11 @@ function Column({
     <section
       ref={setNodeRef}
       className={'kanban-column ' + (isOver ? 'drag-over' : '')}
-      aria-label={stage}
+      aria-label={label}
     >
       <div className="kanban-heading">
         <i className={'stage-dot stage-' + index} />
-        <h3>{stage}</h3>
+        <h3>{label}</h3>
         <span>{projects.length}</span>
       </div>
       <div className="kanban-cards">
@@ -203,9 +230,10 @@ function Column({
   );
 }
 export function ProjectBoard({
+  workflow,
   projects,
   ...actions
-}: { projects: Project[] } & PageActions) {
+}: { workflow: Workflow; projects: Project[] } & PageActions) {
   const { snapshot, run } = useWorkspace();
   const [dragging, setDragging] = useState<string | null>(null);
   const board = useRef<HTMLDivElement>(null);
@@ -231,7 +259,7 @@ export function ProjectBoard({
     await run(
       'project.move',
       { id: p.id, stage },
-      `${p.title} movido para ${stage}.`,
+      `${p.title} movido para ${stageLabel({ stage, workflow })}.`,
     );
   };
   const active = projects.find((p) => p.id === dragging);
@@ -281,9 +309,10 @@ export function ProjectBoard({
         }}
       >
         <div ref={board} className="kanban" aria-label="Quadro de projetos">
-          {PROJECT_STAGES.map((stage, index) => (
+          {pipelines[workflow].stages.map((stage, index) => (
             <Column
               key={stage}
+              label={stageLabel({ stage, workflow })}
               stage={stage}
               index={index}
               projects={projects.filter((p) => p.stage === stage)}
@@ -313,24 +342,56 @@ export function ProjectMoveForm({
 }) {
   const { snapshot, run, busy } = useWorkspace();
   const s = snapshot!.state;
+  const sale = s.sales.find((x) => x.id === project.saleId)!;
+  const [productId, setProductId] = useState(sale.productId);
+  const plan = projectForProduct(
+    project,
+    s.tasks,
+    sale,
+    s.products.find((p) => p.id === productId),
+  );
+  const workflow = workflowOf(plan.project);
+  const website = workflow === DEFAULT_WORKFLOW;
+  const { stages } = pipelines[workflow];
   const [stage, setStage] = useState(
       requestedStage ||
-        PROJECT_STAGES[Math.min(6, PROJECT_STAGES.indexOf(project.stage) + 1)],
+        stages[Math.min(stages.length - 1, stages.indexOf(project.stage) + 1)],
     ),
     [reason, setReason] = useState('');
   const [contractSigned, setContractSigned] = useState(false);
   const [approvals, setApprovals] = useState(project.approvals);
   const [tasks, setTasks] = useState<string[]>([]);
   const [url, setUrl] = useState(project.url);
-  const next = PROJECT_STAGES.indexOf(stage as ProjectStage);
-  const advancing = next > PROJECT_STAGES.indexOf(project.stage);
-  const sale = s.sales.find((x) => x.id === project.saleId)!;
+  function chooseProduct(id: string | undefined) {
+    const candidate = projectForProduct(
+      project,
+      s.tasks,
+      sale,
+      s.products.find((p) => p.id === id),
+    ).project;
+    setProductId(id);
+    if (workflowOf(candidate) !== workflow) {
+      setStage(
+        stage === 'Entregue' ||
+          (id === sale.productId && requestedStage === 'Entregue')
+          ? 'Entregue'
+          : candidate.stage,
+      );
+      setApprovals(candidate.approvals);
+      setTasks([]);
+      setContractSigned(false);
+      setUrl(project.url);
+    }
+  }
+  const next = stages.indexOf(stage as ProjectStage);
+  const advancing = next > stages.indexOf(plan.project.stage);
+  const productChanged = productId !== sale.productId;
   const entry = s.invoices.find((x) => x.saleId === sale.id);
   const needsContract =
     advancing &&
     s.settings.requireContract &&
     !['Assinado', 'Dispensado'].includes(sale.contract);
-  const pendingTasks = s.tasks.filter(
+  const pendingTasks = plan.tasks.filter(
     (t) => t.projectId === project.id && t.required && !t.done,
   );
   const preview = {
@@ -340,13 +401,13 @@ export function ProjectMoveForm({
         ? { ...x, contract: 'Assinado' as const }
         : x,
     ),
-    tasks: s.tasks.map((t) =>
+    tasks: plan.tasks.map((t) =>
       tasks.includes(t.id) ? { ...t, done: true } : t,
     ),
   };
   const blockers = projectMoveBlockers(
     preview,
-    { ...project, approvals, url },
+    { ...plan.project, approvals, url },
     stage,
   );
   const reopening = project.stage === 'Entregue' && stage !== 'Entregue';
@@ -359,6 +420,7 @@ export function ProjectMoveForm({
             'project.resolve-move',
             {
               id: project.id,
+              productId,
               stage,
               reason,
               contractSigned,
@@ -366,7 +428,7 @@ export function ProjectMoveForm({
               tasks,
               url,
             },
-            `Projeto movido para ${stage}.`,
+            `${workflow} · ${stageLabel({ stage: stage as ProjectStage, workflow })}. ${stage === 'Entregue' ? 'Consulte em Entregues.' : ''}`,
           )
         )
           onClose();
@@ -376,14 +438,21 @@ export function ProjectMoveForm({
         <Avatar name={project.title} />
         <div>
           <strong>{project.title}</strong>
-          <small>Etapa atual: {project.stage}</small>
+          <small>Etapa atual: {stageLabel(project)}</small>
         </div>
       </div>
+      <ProductPicker
+        sale={sale}
+        project={project}
+        productId={productId}
+        moving
+        onChange={chooseProduct}
+      />
       <Choice
         label="Mover para"
         value={stage}
         onChange={setStage}
-        options={[...PROJECT_STAGES]}
+        options={workflowOptions(workflow)}
       />
       {reopening && (
         <Field
@@ -393,88 +462,101 @@ export function ProjectMoveForm({
           required
         />
       )}
-      {advancing && (
-        <div className="move-checklist">
-          <h3 className="form-section">Confirme o que já foi concluído</h3>
-          <p className="page-note">
-            Marque apenas as confirmações reais. Elas serão salvas junto com a
-            mudança de etapa.
-          </p>
-          {needsContract && (
-            <CheckField
-              label="Confirmo que o contrato foi assinado"
-              checked={contractSigned}
-              onChange={setContractSigned}
-            />
-          )}
-          {s.settings.requireDeposit && entry && balance(s, entry) > 0 && (
-            <div className="form-note">
-              A entrada ainda está pendente.{' '}
-              <Btn type="button" small onClick={() => onResolve(entry.id)}>
-                Registrar entrada
-              </Btn>
-              <p>Após registrar o recebimento, use Mover novamente.</p>
-            </div>
-          )}
-          {[
-            { key: 'briefing', label: 'Briefing e materiais recebidos', at: 2 },
-            { key: 'design', label: 'Design aprovado pelo cliente', at: 3 },
-            { key: 'review', label: 'Revisão aprovada pelo cliente', at: 5 },
-            {
-              key: 'publish',
-              label: 'Publicação autorizada e checklist final concluído',
-              at: 6,
-            },
-          ]
-            .filter((a) => next >= a.at)
-            .map((a) => (
+      {advancing &&
+        (website ||
+          needsContract ||
+          (s.settings.requireDeposit && entry && balance(s, entry) > 0) ||
+          (stage === 'Entregue' && pendingTasks.length > 0)) && (
+          <div className="move-checklist">
+            <h3 className="form-section">Confirme o que já foi concluído</h3>
+            <p className="page-note">
+              Marque apenas as confirmações reais. Elas serão salvas junto com a
+              mudança de etapa.
+            </p>
+            {needsContract && (
               <CheckField
-                key={a.key}
-                label={a.label}
-                checked={approvals.includes(a.key)}
-                disabled={project.approvals.includes(a.key)}
-                onChange={(checked) =>
-                  setApprovals(
-                    checked
-                      ? [...approvals, a.key]
-                      : approvals.filter((x) => x !== a.key),
-                  )
-                }
+                label="Confirmo que o contrato foi assinado"
+                checked={contractSigned}
+                onChange={setContractSigned}
               />
-            ))}
-          {next === 6 && (
-            <>
-              <Field
-                label="URL final do site entregue"
-                value={url}
-                onChange={setUrl}
-                placeholder="https://cliente.com.br"
-                required
-              />
-              {pendingTasks.length > 0 && (
-                <h4 className="form-section">Tarefas obrigatórias</h4>
-              )}
-              {pendingTasks.map((t) => (
+            )}
+            {s.settings.requireDeposit && entry && balance(s, entry) > 0 && (
+              <div className="form-note">
+                A entrada ainda está pendente.{' '}
+                <Btn type="button" small onClick={() => onResolve(entry.id)}>
+                  Registrar entrada
+                </Btn>
+                <p>Após registrar o recebimento, use Mover novamente.</p>
+              </div>
+            )}
+            {[
+              {
+                key: 'briefing',
+                label: 'Briefing e materiais recebidos',
+                at: 2,
+              },
+              { key: 'design', label: 'Design aprovado pelo cliente', at: 3 },
+              { key: 'review', label: 'Revisão aprovada pelo cliente', at: 5 },
+              {
+                key: 'publish',
+                label: 'Publicação autorizada e checklist final concluído',
+                at: 6,
+              },
+            ]
+              .filter((a) => website && next >= a.at)
+              .map((a) => (
                 <CheckField
-                  key={t.id}
-                  label={t.title}
-                  checked={tasks.includes(t.id)}
+                  key={a.key}
+                  label={a.label}
+                  checked={approvals.includes(a.key)}
+                  disabled={plan.project.approvals.includes(a.key)}
                   onChange={(checked) =>
-                    setTasks(
+                    setApprovals(
                       checked
-                        ? [...tasks, t.id]
-                        : tasks.filter((id) => id !== t.id),
+                        ? [...approvals, a.key]
+                        : approvals.filter((x) => x !== a.key),
                     )
                   }
                 />
               ))}
-            </>
-          )}
-        </div>
-      )}
+            {stage === 'Entregue' && (
+              <>
+                {website && (
+                  <Field
+                    label="URL final do site entregue"
+                    value={url}
+                    onChange={setUrl}
+                    placeholder="https://cliente.com.br"
+                    required
+                  />
+                )}
+                {pendingTasks.length > 0 && (
+                  <h4 className="form-section">Tarefas obrigatórias</h4>
+                )}
+                {pendingTasks.map((t) => (
+                  <CheckField
+                    key={t.id}
+                    label={t.title}
+                    checked={tasks.includes(t.id)}
+                    onChange={(checked) =>
+                      setTasks(
+                        checked
+                          ? [...tasks, t.id]
+                          : tasks.filter((id) => id !== t.id),
+                      )
+                    }
+                  />
+                ))}
+              </>
+            )}
+          </div>
+        )}
       {blockers.length > 0 && (
         <div className="move-blockers" aria-live="polite">
-          <h3>Antes de avançar para {stage}:</h3>
+          <h3>
+            Antes de avançar para{' '}
+            {stageLabel({ stage: stage as ProjectStage, workflow })}:
+          </h3>
           <ul>
             {blockers.map((reason) => (
               <li key={reason}>{reason}</li>
@@ -488,9 +570,15 @@ export function ProjectMoveForm({
       )}
       <FormActions
         busy={busy}
-        invalid={blockers.length > 0 || stage === project.stage}
+        invalid={
+          blockers.length > 0 || (!productChanged && stage === project.stage)
+        }
         onClose={onClose}
-        label="Mover projeto"
+        label={
+          productChanged && project.stage === stage
+            ? 'Salvar produto'
+            : 'Mover projeto'
+        }
       />
     </form>
   );

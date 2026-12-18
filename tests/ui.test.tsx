@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   render,
   screen,
@@ -583,4 +584,115 @@ void test('modo claro e escuro alterna e persiste a preferência', async () => {
   await user.click(screen.getByRole('button', { name: 'Ativar modo claro' }));
   assert.equal(document.documentElement.classList.contains('dark'), false);
   assert.equal(localStorage.getItem('gobime.theme'), 'light');
+});
+
+void test('Produtos cadastra e preenche a venda na esteira correta', async ()=>{
+  state=emptyState();
+  const user=userEvent.setup();
+  start('produtos');
+  await user.click(await screen.findByRole('button',{name:'Novo produto'}));
+  await user.type(screen.getByLabelText('Nome do produto ou serviço'),'Pacote de revisão');
+  await user.type(screen.getByLabelText('Preço sugerido (R$)'),'350');
+  await user.click(screen.getByRole('button',{name:'Salvar produto'}));
+  await screen.findByRole('heading',{name:'Pacote de revisão'});
+  cleanup();
+  start('vendas');
+  await user.click(await screen.findByRole('button',{name:'Nova venda'}));
+  const d=within(await screen.findByRole('dialog',{name:'Registrar venda'}));
+  await user.type(d.getByLabelText('Nome do cliente / empresa *'),'Cliente exemplo');
+  await user.click(d.getByRole('combobox',{name:'Produto ou tipo de venda'}));
+  await user.click(await screen.findByRole('option',{name:'Pacote de revisão'}));
+  assert.equal((d.getByLabelText('Valor do serviço (R$) *') as HTMLInputElement).value,'350');
+  await user.click(d.getByRole('button',{name:'Registrar venda'}));
+  await waitFor(()=>assert.equal(state.sales[0]?.productName,'Pacote de revisão'));
+  cleanup();
+  start('projetos');
+  assert.ok(await screen.findByRole('heading',{name:'Serviço entregue'}));
+  assert.ok(screen.getByRole('button',{name:'Cliente exemplo'}));
+});
+void test('retirar e restaurar um card de redes preserva o cadastro e dispensa digitação',async ()=>{
+  state=applyCommand(emptyState(),{type:'lead.save',payload:{name:'Contato demonstração'}});
+  const before=structuredClone(state.companies);
+  const user=userEvent.setup();
+  start('prospeccao');
+  await user.click(await screen.findByRole('button',{name:'Retirar card de Contato demonstração'}));
+  const d=within(await screen.findByRole('dialog'));
+  assert.equal(d.queryByLabelText('Confirmação da operação'),null);
+  await user.click(d.getByRole('button',{name:'Retirar card'}));
+  await waitFor(()=>assert.ok(state.opportunities[0].prospectingArchivedAt));
+  await user.click(await screen.findByText(/Removidos da prospecção \(1\)/));
+  await user.click(await screen.findByRole('button',{name:'Restaurar'}));
+  await user.click(await screen.findByRole('button',{name:'Restaurar card'}));
+  await screen.findByRole('button',{name:'Retirar card de Contato demonstração'});
+  assert.deepEqual(state.companies,before);
+});
+void test('setas do quadro interno rolam o quadro sem mover os cards',async ()=>{
+  state=emptyState();
+  const user=userEvent.setup();
+  start('projetos-pessoais');
+  const next=await screen.findByRole('button',{name:'Ver colunas à direita'});
+  const board=document.getElementById('internal-kanban')!;
+  Object.defineProperty(board,'scrollWidth',{value:1200});
+  Object.defineProperty(board,'clientWidth',{value:600});
+  let delta=0;
+  board.scrollBy=((p:ScrollToOptions)=>{delta=p.left!}) as typeof board.scrollBy;
+  act(()=>{window.dispatchEvent(new window.Event('resize'))});
+  await waitFor(()=>assert.equal(next.hasAttribute('disabled'),false));
+  await user.click(next);
+  assert.ok(delta>0);
+  board.scrollLeft=350;
+  act(()=>{board.dispatchEvent(new window.Event('scroll'))});
+  const prev=screen.getByRole('button',{name:'Ver colunas à esquerda'});
+  await waitFor(()=>assert.equal(prev.hasAttribute('disabled'),false));
+  await user.click(prev);
+  assert.ok(delta<0);
+});
+
+void test('Projeto antigo em Publicação permite entregar consultoria sem URL nem tarefa de site', async()=>{
+  state=financialFixture();
+  const project=state.projects[0];
+  delete project.workflow;
+  project.stage='Publicação';
+  project.approvals=['briefing','design','review'];
+  for(const t of state.tasks){
+    delete t.source;
+    t.done=t.title!=='Testar e publicar';
+  }
+  const before=structuredClone(state.invoices);
+  const user=userEvent.setup();
+  start('projetos');
+  const catalog = await screen.findByRole('link',{name:'Produtos'});
+  assert.equal(catalog.getAttribute('href'),'/crm/produtos');
+  await user.click(await screen.findByRole('button',{name:'Mover'}));
+  const dialog=within(await screen.findByRole('dialog',{name:'Mover projeto'}));
+  assert.ok(dialog.getByLabelText('URL final do site entregue'));
+  assert.ok(dialog.getByText('Testar e publicar'));
+  await user.click(dialog.getByRole('combobox',{name:'Produto do projeto'}));
+  await user.click(await screen.findByRole('option',{name:'Consultoria'}));
+  assert.equal(dialog.queryByLabelText('URL final do site entregue'),null);
+  assert.equal(dialog.queryByText('Testar e publicar'),null);
+  assert.equal(dialog.queryByText(/Publicação autorizada/),null);
+  assert.match(dialog.getByRole('combobox',{name:'Mover para'}).textContent || '', /Entrega realizada/);
+  await user.click(dialog.getByRole('button',{name:'Mover projeto'}));
+  await waitFor(()=>assert.equal(state.projects[0].stage,'Entregue'));
+  assert.equal(state.sales[0].productName,'Consultoria');
+  assert.equal(state.projects[0].url,'');
+  assert.deepEqual(state.invoices,before);
+  assert.ok(await screen.findByRole('heading',{name:'Entrega realizada'}));
+  assert.ok(await screen.findByRole('button',{name:project.title}));
+});
+
+void test('Editar projeto troca tipo da venda e direciona para a nova esteira',async()=>{
+  state=financialFixture();
+  const user=userEvent.setup();
+  start('projetos');
+  await user.click(await screen.findByRole('button',{name:'Editar'}));
+  const dialog=within(await screen.findByRole('dialog',{name:'Revisar projeto'}));
+  await user.click(dialog.getByRole('combobox',{name:'Produto do projeto'}));
+  await user.click(await screen.findByRole('option',{name:'Edição de vídeo'}));
+  assert.equal(dialog.queryByText(/Design aprovado/),null);
+  await user.click(dialog.getByRole('button',{name:'Salvar alterações'}));
+  await waitFor(()=>assert.equal(state.sales[0].productName,'Edição de vídeo'));
+  assert.equal(state.projects[0].stage,'Materiais');
+  assert.ok(await screen.findByRole('heading',{name:'Vídeo entregue'}));
 });

@@ -1,5 +1,6 @@
 'use client';
 import { prospectingQueues, saleCollection } from '@/lib/operations';
+import { stageLabel, workflowOf } from '@/lib/products';
 import { salesDateRange } from '@/lib/finance-ledger';
 import { directoryCompanies } from '@/lib/metric-details';
 import { isNetworkProspectingOpportunity } from '@/lib/prospecting-controls';
@@ -27,6 +28,7 @@ import {
 import type { Company, Opportunity } from '@/lib/types';
 import { CADENCE, CONVERSATION_STATUSES, FOLLOW_UPS } from '@/lib/types';
 import {
+  Archive,
   ArrowRight,
   ArrowUpRight,
   BriefcaseBusiness,
@@ -252,6 +254,7 @@ export function Prospecting({ open, detail }: PageActions) {
           },
         ]}
       />
+      {mode !== 'historico' && <p className="page-note">Use <strong>Retirar card</strong> para tirar um negócio desta fila. O contato continua em Leads e pode voltar em <strong>Removidos da prospecção</strong>.</p>}
       <ProspectingControls
         state={s}
         selectedIds={selectedIds}
@@ -259,7 +262,6 @@ export function Prospecting({ open, detail }: PageActions) {
         onSelectionChange={setSelectedIds}
         request={control}
         onRequest={setControl}
-        open={open}
       />
       {mode !== 'historico' ? (
         <>
@@ -402,6 +404,11 @@ export function Prospecting({ open, detail }: PageActions) {
                         }
                       />
                     </div>
+                    <Btn small className="remove-prospect-card" disabled={busy}
+                      aria-label={'Retirar card de ' + c.name}
+                      onClick={()=>setControl({mode:'remove',scope:'selected',opportunityIds:[o.id]})}>
+                      <Archive size={14}/> Retirar card
+                    </Btn>
                     <div className="card-company">
                       <Avatar name={c.name} color={c.color} />
                       <button onClick={() => detail('company', c.id)}>
@@ -494,20 +501,7 @@ export function Prospecting({ open, detail }: PageActions) {
                         Fechar negócio
                         <ArrowRight size={14} />
                       </button>
-                      <button
-                        type="button"
-                        className="text-link"
-                        disabled={busy}
-                        onClick={() =>
-                          setControl({
-                            mode: 'remove',
-                            scope: 'selected',
-                            opportunityIds: [o.id],
-                          })
-                        }
-                      >
-                        Remover da prospecção
-                      </button>
+
                     </div>
                   </article>
                 );
@@ -876,6 +870,7 @@ export function Sales({ open, detail }: PageActions) {
   const { snapshot, run, busy } = useWorkspace();
   const s = snapshot!.state;
   const [q, setQ] = useState(''),
+    [productFilter,setProductFilter] = useState('all'),
     [period, setPeriod] = useState('Este mês'),
     [startDate, setStartDate] = useState(addDays(today(), -29)),
     [endDate, setEndDate] = useState(today()),
@@ -884,6 +879,7 @@ export function Sales({ open, detail }: PageActions) {
   const rows = s.sales
     .filter(
       (x) =>
+        (productFilter === 'all' || (x.productId || 'none') === productFilter) &&
         (status === 'Excluídas' ? !!x.deletedAt : !x.deletedAt) &&
         (period === 'Todo o período' ||
           (range.from && range.to && range.from <= range.to && x.closedAt >= range.from && x.closedAt <= range.to)) &&
@@ -892,7 +888,7 @@ export function Sales({ open, detail }: PageActions) {
           (status === 'Ativas'
             ? x.status === 'active'
             : x.status === 'cancelled')) &&
-        `${s.companies.find((c) => c.id === x.companyId)?.name} ${x.title}`
+        `${s.companies.find((c) => c.id === x.companyId)?.name} ${x.title} ${x.productName || ''}`
           .toLowerCase()
           .includes(q.toLowerCase()),
     )
@@ -944,6 +940,9 @@ export function Sales({ open, detail }: PageActions) {
           onChange={setQ}
           placeholder="Buscar cliente ou serviço..."
         />
+        <Choice label="Produto" value={productFilter} onChange={setProductFilter}
+          options={[{value:'all', label:'Todos os produtos'}, ...s.products.map(p=>({value:p.id,label:p.name})),
+            {value:'none',label:'Sem produto'}]}/>
         <Choice
           label="Período do fechamento"
           value={period}
@@ -979,6 +978,7 @@ export function Sales({ open, detail }: PageActions) {
           onChange={setStatus}
           options={['Todas', 'Ativas', 'Canceladas', 'Excluídas']}
         />
+        <Link className="text-link" href="/crm/produtos">Gerenciar produtos</Link>
         <Btn kind="primary" onClick={() => open({ kind: 'sale' })}>
           Registrar venda
         </Btn>
@@ -1038,6 +1038,7 @@ export function Sales({ open, detail }: PageActions) {
                 <button onClick={() => detail('company', c.id)}>
                   <h3>{c.name}</h3>
                   <p>{sale.title}</p>
+                  {sale.productName && <small className="product-sale-label">Produto · {sale.productName}</small>}
                 </button>
               </div>
               <div className="sale-value">
@@ -1177,7 +1178,7 @@ export function Sales({ open, detail }: PageActions) {
                 {project && (
                   <>
                     <div>
-                      <span>Projeto · {project.stage}</span>
+                      <span>{workflowOf(project)} · {stageLabel(project)}</span>
                       <strong>{pct}%</strong>
                     </div>
                     <Progress value={pct} />

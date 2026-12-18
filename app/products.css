@@ -1,0 +1,222 @@
+.crm-root .product-list {
+  padding: 0 22px;
+}
+.crm-root .product-row {
+  display: grid;
+  grid-template-columns: minmax(178px, 1fr) minmax(216px, 1.85fr) auto;
+  gap: 24px;
+  align-items: center;
+  padding: 21px 0;
+  border-bottom: 1px solid var(--border);
+}
+.crm-root .product-row:last-child {
+  border: 0;
+}
+.crm-root .product-name,
+.crm-root .product-actions,
+.crm-root .internal-nav,
+.crm-root .pipeline-steps,
+.crm-root .pipeline-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.crm-root .product-name {
+  gap: 12px;
+}
+.crm-root .product-name > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 39px;
+  height: 39px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-radius: 9px;
+}
+.crm-root .product-name h2 {
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.crm-root .product-name small,
+.crm-root .product-sale-label {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.crm-root .product-route,
+.crm-root .product-preview {
+  font-size: 13px;
+  min-width: 0;
+}
+.crm-root .pipeline-steps {
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.45;
+  row-gap: 4px;
+}
+.crm-root .pipeline-steps li:not(:first-child)::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  opacity: 0.7;
+}
+.crm-root .pipeline-steps li:last-child {
+  color: var(--accent-foreground);
+  font-weight: 600;
+}
+.crm-root .product-editor {
+  max-width: 900px;
+  padding: clamp(16px, 3vw, 32px);
+}
+.crm-root .product-editor h2 {
+  font-size: 20px;
+  font-weight: 650;
+  margin-bottom: 22px;
+}
+.crm-root .product-fields {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1.35fr 0.8fr 1fr;
+}
+.crm-root .product-preview {
+  margin: 16px 0;
+  padding: 14px 18px;
+  background: var(--muted);
+  border-radius: 8px;
+}
+.crm-root .product-editor .form-actions {
+  position: static;
+  margin: 22px 0 0;
+  padding: 16px 0 0;
+}
+.crm-root .pipeline-switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.crm-root .pipeline-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  min-height: 38px;
+  font-size: 13px;
+  font-weight: 550;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--foreground);
+  background: var(--card);
+  cursor: pointer;
+}
+.crm-root .pipeline-switch button:hover {
+  background: var(--muted);
+}
+.crm-root .pipeline-switch button span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.82;
+}
+.crm-root .pipeline-switch button[aria-pressed='true'] {
+  color: var(--accent-foreground);
+  background: var(--accent);
+  border-color: var(--primary);
+}
+.crm-root .internal-nav {
+  justify-content: flex-end;
+  margin: 0 0 10px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.crm-root .internal-nav .btn {
+  width: 38px;
+  height: 36px;
+  padding: 0;
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+.crm-root .internal-nav .btn:not(:disabled):hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.crm-root .internal-board {
+  overscroll-behavior-x: contain;
+}
+.crm-root .prospecting-card .remove-prospect-card {
+  align-self: flex-start;
+  width: fit-content;
+  min-height: 32px;
+  margin-bottom: 8px;
+}
+.crm-root .product-sale-label {
+  display: block;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1180px) {
+  .crm-root .product-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .crm-root .product-route {
+    grid-column: 1/-1;
+  }
+  .crm-root .product-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+@media (max-width: 760px) {
+  .crm-root .product-list {
+    padding: 0 16px;
+  }
+  .crm-root .product-fields,
+  .crm-root .product-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .crm-root .product-actions {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .crm-root .pipeline-switch button {
+    flex: 1 1 140px;
+    justify-content: space-between;
+  }
+  .crm-root .internal-nav .btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.crm-root .project-product-choice {
+  margin: 12px 0 18px;
+  padding: 14px;
+  background: var(--accent);
+  border-radius: 10px;
+}
+.crm-root .project-product-choice .page-note {
+  font-size: 13px;
+  color: var(--accent-foreground);
+  line-height: 1.45;
+  margin: 8px 0 0;
+}
+.crm-root .project-product-choice .form-field {
+  margin: 0;
+}
+.crm-root .past-checklist summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.crm-root .past-checklist p {
+  margin-top: 8px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}

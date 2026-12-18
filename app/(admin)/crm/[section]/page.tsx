@@ -8,6 +8,7 @@ const sections = [
   'captacao-mapa',
   'leads',
   'clientes',
+  'produtos',
   'vendas',
   'scripts-venda',
   'projetos',

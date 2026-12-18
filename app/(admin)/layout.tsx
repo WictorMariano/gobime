@@ -6,6 +6,7 @@ import '../briefings.css';
 import '../workspace.css';
 import '../brand.css';
 import '../operations.css';
+import '../products.css';
 
 export const metadata: Metadata = {
   title: 'Gobime. Seu negócio em movimento',

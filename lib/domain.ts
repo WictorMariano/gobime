@@ -1,3 +1,4 @@
+import { projectForProduct, DEFAULT_WORKFLOW, pipelines, pipelineOf, workflowOf, stageLabel } from './products.ts';
 import { z } from 'zod';
 import { materializeRecurringInvoices, reviseRecurringInvoices } from './finance-ledger.ts';
 import {
@@ -16,12 +17,13 @@ import { manageInternal } from './internal.ts';
 import { findMapsDuplicate, mapsPlaceSchema, normalizeMapsPhone } from './maps.ts';
 import { applyProspectingControl } from './prospecting-controls.ts';
 import { applyFixedExpenseCommand, FixedExpenseCommandError, materializeFixedExpenses } from './recurring-expenses.ts';
-import type { AppState, Command, Company, Opportunity, Payment } from './types.ts';
+import type { AppState, Command, Company, Opportunity, Payment, Sale } from './types.ts';
 import {
   CADENCE,
   CONVERSATION_STATUSES,
   FOLLOW_UPS,
-  PROJECT_STAGES,
+  PROJECT_STAGE_OPTIONS,
+  WORKFLOWS,
   PERSONAL_STAGES,
   SALES_SCRIPT_COLORS,
   STAGES,
@@ -87,6 +89,23 @@ function checkDuplicate(s: AppState, c: Partial<Company>, except = '') {
       'Já existe um cadastro com este e-mail ou telefone. Revise o cliente existente.',
     );
 }
+function changeSaleProduct(s: AppState, sale: Sale, productId:string | undefined, actor:string) {
+  if (!productId || productId === sale.productId) return;
+  if (sale.status !== 'active') throw new DomainError('A venda está cancelada.');
+  const product = get(s.products, productId);
+  if (product.archived) throw new DomainError('Escolha um produto ativo.');
+  const project = s.projects.find(p=>p.saleId===sale.id);
+  if (project) {
+    const plan = projectForProduct(project, s.tasks, sale, product);
+    const previous = sale.productName || workflowOf(project);
+    Object.assign(project,plan.project);
+    s.tasks = plan.tasks;
+    record(s,'Produto do projeto alterado', previous + ' → ' + product.name + ' · ' + product.workflow,project.id,actor);
+  }
+  Object.assign(sale, {productId:product.id, productName:product.name, workflow:product.workflow});
+  record(s,'Produto da venda alterado',product.name,sale.id,actor);
+}
+
 function record(
   s: AppState,
   action: string,
@@ -152,6 +171,31 @@ export function applyCommand(
     entityId = 'workspace',
     action = command.type;
   switch (command.type) {
+    case 'product.save': {
+      const p = z.object({
+        id: required.optional(),
+        name: required.max(80).transform(name => name.replace(/\s+/g, ' ')),
+        workflow: z.enum(WORKFLOWS), price: amount.or(z.literal(0)).default(0),
+      }).parse(raw);
+      if (s.products.some(x => x.id !== p.id && x.name.localeCompare(p.name, 'pt-BR', {sensitivity: 'base'}) === 0))
+        throw new DomainError('Este nome já existe. Confira também os produtos arquivados.');
+      const product = p.id ? get(s.products, p.id) : { ...p, id: id(), archived: false };
+      if (p.id) Object.assign(product, p);
+      else s.products.push(product);
+      entityId = product.id;
+      detail = product.name + ' · ' + product.workflow;
+      action = p.id ? 'Produto atualizado' : 'Produto cadastrado';
+      break;
+    }
+    case 'product.archive': {
+      const p = z.object({ id: required, archived: z.boolean() }).parse(raw);
+      const product = get(s.products, p.id);
+      product.archived = p.archived;
+      entityId = product.id;
+      action = p.archived ? 'Produto arquivado' : 'Produto reativado';
+      detail = product.name;
+      break;
+    }
     case 'prospecting.remove':
     case 'prospecting.reset': {
       try {
@@ -238,6 +282,7 @@ export function applyCommand(
     case 'sale.update': {
       const p = z
         .object({
+          productId: required.optional(),
           id: required,
           title: required,
           scope: text,
@@ -257,6 +302,7 @@ export function applyCommand(
       const sale = get(s.sales, p.id);
       if (sale.status !== 'active')
         throw new DomainError('Somente vendas ativas podem ser editadas.');
+      changeSaleProduct(s, sale, p.productId, actor);
       const invoices = s.invoices.filter((i) => i.saleId === sale.id && i.kind !== 'recurrence');
       if (
         p.invoices.length !== invoices.length ||
@@ -318,18 +364,20 @@ export function applyCommand(
     case 'project.resolve-move': {
       const p = z
         .object({
+          productId: required.optional(),
           id: required,
-          stage: z.enum(PROJECT_STAGES),
+          stage: z.enum(PROJECT_STAGE_OPTIONS),
           reason: text.default(''),
           contractSigned: z.boolean().default(false),
           approvals: z.array(
             z.enum(['briefing', 'design', 'review', 'publish']),
           ),
           tasks: z.array(required).default([]),
-          url: short.default(''),
+          url: short.optional(),
         })
         .parse(raw);
       const project = get(s.projects, p.id);
+      changeSaleProduct(s, get(s.sales, project.saleId), p.productId, actor);
       if (p.contractSigned)
         s = applyCommand(
           s,
@@ -360,7 +408,7 @@ export function applyCommand(
             ...project,
             stage: p.stage,
             approvals: [...new Set([...project.approvals, ...p.approvals])],
-            url: p.url,
+            url: p.url ?? project.url,
             reason: p.reason,
           },
         },
@@ -491,7 +539,7 @@ export function applyCommand(
       const p = z
         .object({
           id: required,
-          stage: z.enum(PROJECT_STAGES),
+          stage: z.enum(PROJECT_STAGE_OPTIONS),
           reason: text.default(''),
         })
         .parse(raw);
@@ -909,6 +957,7 @@ export function applyCommand(
     case 'sale.close': {
       const p = z
         .object({
+          productId: required.optional(),
           opportunityId: required,
           title: required,
           value: amount,
@@ -992,7 +1041,12 @@ export function applyCommand(
       const c = get(s.companies, o.companyId),
         saleId = id(),
         projectId = id();
+      const product = p.productId ? get(s.products, p.productId) : undefined;
+      if (product?.archived) throw new DomainError('Escolha um produto ativo.');
+      const workflow = product?.workflow ?? DEFAULT_WORKFLOW;
+      const pipeline = pipelines[workflow];
       s.sales.push({
+        ...(product && {productId: product.id, productName: product.name, workflow}),
         id: saleId,
         opportunityId: o.id,
         companyId: c.id,
@@ -1019,7 +1073,8 @@ export function applyCommand(
           companyId: c.id,
           title: c.name,
           service: p.title,
-          stage: 'Onboarding',
+          workflow,
+          stage: pipeline.stages[0],
           condition: 'Ativo',
           conditionReason: '',
           dueDate: p.dueDate,
@@ -1032,14 +1087,9 @@ export function applyCommand(
           approvals: [],
           deliveredAt: '',
         });
-        [
-          'Receber briefing e materiais',
-          'Aprovar o design',
-          'Desenvolver o site',
-          'Revisar com o cliente',
-          'Testar e publicar',
-        ].forEach((title) =>
+        pipeline.tasks.forEach((title) =>
           s.tasks.push({
+            source: 'template',
             id: id(),
             projectId,
             title,
@@ -1243,10 +1293,11 @@ export function applyCommand(
       break;
     }
     case 'project.save': {
-      const p = z
+      const {productId, ...p} = z
         .object({
+          productId: required.optional(),
           id: required,
-          stage: z.enum(PROJECT_STAGES),
+          stage: z.enum(PROJECT_STAGE_OPTIONS),
           title: required.optional(),
           service: required.optional(),
           condition: z.enum(['Ativo', 'Bloqueado', 'Pausado']),
@@ -1269,12 +1320,24 @@ export function applyCommand(
         throw new DomainError(
           'Projeto de venda cancelada não pode voltar à produção.',
         );
+      const oldStage = project.stage;
+      const oldWorkflow = workflowOf(project);
+      const oldService = project.service;
+      changeSaleProduct(s, sale, productId, actor);
+      if (oldWorkflow !== workflowOf(project)) {
+        if (p.stage === oldStage) p.stage = project.stage;
+        p.approvals = [];
+      }
+      if (p.service === oldService) p.service = project.service;
       if (project.dueDate !== p.dueDate && !p.reason)
         throw new DomainError('Informe o motivo da mudança de prazo.');
       if (p.condition !== 'Ativo' && !p.conditionReason)
         throw new DomainError('Informe o motivo do bloqueio ou pausa.');
-      const index = PROJECT_STAGES.indexOf(p.stage);
-      const prior = PROJECT_STAGES.indexOf(project.stage);
+      const pipeline = pipelineOf(project);
+      const website = workflowOf(project) === DEFAULT_WORKFLOW;
+      const index = pipeline.stages.indexOf(p.stage);
+      const prior = pipeline.stages.indexOf(project.stage);
+      if (index < 0) throw new DomainError('Esta etapa não pertence à esteira do projeto.');
       if (index > prior) {
         if (
           s.settings.requireContract &&
@@ -1286,16 +1349,16 @@ export function applyCommand(
         const first = s.invoices.find((x) => x.saleId === sale.id);
         if (s.settings.requireDeposit && first && balance(s, first) > 0)
           throw new DomainError('Registre a entrada antes de avançar.');
-        if (index >= 2 && !p.approvals.includes('briefing'))
+        if (website && index >= 2 && !p.approvals.includes('briefing'))
           throw new DomainError(
             'Confirme o briefing e os materiais antes de avançar.',
           );
-        if (index >= 3 && !p.approvals.includes('design'))
+        if (website && index >= 3 && !p.approvals.includes('design'))
           throw new DomainError('Registre a aprovação do design.');
-        if (index >= 5 && !p.approvals.includes('review'))
+        if (website && index >= 5 && !p.approvals.includes('review'))
           throw new DomainError('Registre o aceite da revisão do cliente.');
-        if (index >= 6) {
-          if (!p.approvals.includes('publish') || !safeUrl(p.url))
+        if (p.stage === 'Entregue') {
+          if (website && (!p.approvals.includes('publish') || !safeUrl(p.url)))
             throw new DomainError(
               'A entrega exige publicação aprovada e URL final válida.',
             );
@@ -1309,7 +1372,7 @@ export function applyCommand(
             );
         }
       }
-      if (prior === 6 && index < 6 && !p.reason)
+      if (project.stage === 'Entregue' && p.stage !== 'Entregue' && !p.reason)
         throw new DomainError('Informe o motivo da reabertura.');
       if (p.url && !safeUrl(p.url))
         throw new DomainError('URL final inválida.');
@@ -1318,10 +1381,10 @@ export function applyCommand(
       Object.assign(project, p);
       project.url = safeUrl(p.url);
       project.previewUrl = safeUrl(p.previewUrl);
-      project.deliveredAt = index === 6 ? project.deliveredAt || today() : '';
+      project.deliveredAt = p.stage === 'Entregue' ? project.deliveredAt || today() : '';
       entityId = project.id;
       action = 'Projeto atualizado';
-      detail = p.stage + (p.reason ? ' · ' + p.reason : '');
+      detail = stageLabel(project) + (p.reason ? ' · ' + p.reason : '');
       break;
     }
     case 'task.save': {
@@ -1341,8 +1404,8 @@ export function applyCommand(
         const t = get(s.tasks, p.id);
         if (t.projectId !== p.projectId)
           throw new DomainError('Tarefa não pertence ao projeto.');
-        Object.assign(t, p);
-      } else s.tasks.push({ ...p, id: id(), done: false });
+        Object.assign(t, p, {source: 'manual'});
+      } else s.tasks.push({ ...p, id: id(), done: false, source: 'manual' });
       entityId = p.projectId;
       action = 'Tarefa salva';
       detail = p.title;
@@ -1827,6 +1890,7 @@ export function assertIntegrity(s: AppState) {
   const arrays = [
     s.companies,
     s.opportunities,
+    s.products,
     s.sales,
     s.projects,
     s.tasks,

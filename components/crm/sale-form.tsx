@@ -1,4 +1,6 @@
 'use client';
+import { DEFAULT_WORKFLOW, productOptions } from '@/lib/products';
+import { PipelinePreview } from './products';
 import { useState } from 'react';
 import { equalInstallments } from '@/lib/domain';
 import { addDays, cents, money, today } from '@/lib/helpers';
@@ -38,12 +40,28 @@ export function SaleForm({
     email: '',
     phone: '',
   });
+  const [productId, setProductId] = useState(
+    () =>
+      state.products.find(
+        (p) => !p.archived && p.id === (parentSale?.productId ?? 'product-dev'),
+      )?.id ?? '',
+  );
+  const product = state.products.find((p) => p.id === productId && !p.archived);
+  const workflow = product?.workflow ?? DEFAULT_WORKFLOW;
   const [title, setTitle] = useState(
     opportunity?.title ||
-      (parentSale ? 'Serviço adicional' : 'Site institucional'),
+      (parentSale
+        ? 'Serviço adicional'
+        : product && product.name !== 'Desenvolvimento'
+          ? product.name
+          : 'Site institucional'),
   );
   const [value, setValue] = useState(
-    opportunity?.value ? String(opportunity.value / 100) : '',
+    opportunity?.value
+      ? String(opportunity.value / 100)
+      : product?.price && !parentSale
+        ? String(product.price / 100)
+        : '',
   );
   const [additionalItems, setAdditionalItems] = useState<
     { key: number; description: string; value: string }[]
@@ -65,7 +83,9 @@ export function SaleForm({
   const [recurring, setRecurring] = useState(false);
   const [recurringAmount, setRecurringAmount] = useState('');
   const [recurringStart, setRecurringStart] = useState(today());
-  const [initialCoversRecurring, setInitialCoversRecurring] = useState<boolean | null>(null);
+  const [initialCoversRecurring, setInitialCoversRecurring] = useState<
+    boolean | null
+  >(null);
 
   const baseValue = cents(value);
   const extraTotal = additionalItems.reduce(
@@ -82,6 +102,7 @@ export function SaleForm({
   const parts = customParts || automaticParts;
   const sum = parts.reduce((n, part) => n + part.amount, 0);
   const valid =
+    (!productId || !!product) &&
     baseValue > 0 &&
     total > 0 &&
     sum === total &&
@@ -125,6 +146,7 @@ export function SaleForm({
               ...(customerMode === 'existing' && opportunityId !== 'new'
                 ? { opportunityId }
                 : {}),
+              productId: productId || undefined,
               title,
               value: total,
               baseValue,
@@ -145,7 +167,12 @@ export function SaleForm({
               recurring,
               recurringAmount: recurring ? cents(recurringAmount) : 0,
               recurringStart: recurring ? recurringStart : '',
-              initialCoversRecurring: recurring && (initialCoversRecurring ?? (count === '1' && total === cents(recurringAmount) && first.slice(0, 7) === recurringStart.slice(0, 7))),
+              initialCoversRecurring:
+                recurring &&
+                (initialCoversRecurring ??
+                  (count === '1' &&
+                    total === cents(recurringAmount) &&
+                    first.slice(0, 7) === recurringStart.slice(0, 7))),
               parentSaleId: parentSale?.id || '',
             },
             'Venda registrada. Valores e recebimentos atualizados.',
@@ -250,6 +277,38 @@ export function SaleForm({
         </>
       )}
       <h3 className="form-section">O que foi vendido</h3>
+      <Choice
+        label="Produto ou tipo de venda"
+        value={productId || 'other'}
+        options={[
+          ...productOptions(state.products),
+          { value: 'other', label: 'Sem produto · Desenvolvimento' },
+        ]}
+        onChange={(key) => {
+          const chosen = state.products.find((p) => p.id === key);
+          setProductId(chosen?.id ?? '');
+          if (
+            !title.trim() ||
+            title === 'Site institucional' ||
+            title === 'Serviço adicional' ||
+            title === product?.name
+          )
+            setTitle(chosen?.name ?? 'Site institucional');
+          if (
+            !value ||
+            (product?.price && cents(value) === product.price && !customParts)
+          ) {
+            setValue(chosen?.price ? String(chosen.price / 100) : '');
+            setCustomParts(null);
+          }
+        }}
+      />
+      {product?.price ? (
+        <p className="page-note">
+          Preço sugerido de {money(product.price)}. Confira o valor combinado
+          abaixo.
+        </p>
+      ) : null}
       <div className="form-grid">
         <Field
           label="Serviço contratado *"
@@ -496,8 +555,22 @@ export function SaleForm({
               required
             />
           </div>
-          <CheckField label="O pagamento inicial é a primeira mensalidade" checked={initialCoversRecurring ?? (count === '1' && total === cents(recurringAmount) && first.slice(0, 7) === recurringStart.slice(0, 7))} onChange={setInitialCoversRecurring} />
-          <p className="form-note">{money(cents(recurringAmount) || 0)}/mês no MRR. As mensalidades aparecerão no financeiro por competência; o caixa só muda ao registrar um recebimento. Se o pagamento inicial cobre a primeira mensalidade, não haverá outra cobrança nesse mês.</p>
+          <CheckField
+            label="O pagamento inicial é a primeira mensalidade"
+            checked={
+              initialCoversRecurring ??
+              (count === '1' &&
+                total === cents(recurringAmount) &&
+                first.slice(0, 7) === recurringStart.slice(0, 7))
+            }
+            onChange={setInitialCoversRecurring}
+          />
+          <p className="form-note">
+            {money(cents(recurringAmount) || 0)}/mês no MRR. As mensalidades
+            aparecerão no financeiro por competência; o caixa só muda ao
+            registrar um recebimento. Se o pagamento inicial cobre a primeira
+            mensalidade, não haverá outra cobrança nesse mês.
+          </p>
         </div>
       )}
       <h3 className="form-section">Entrega</h3>
@@ -506,6 +579,12 @@ export function SaleForm({
         checked={createProject}
         onChange={setCreateProject}
       />
+      {createProject && (
+        <div className="product-preview">
+          <strong>Kanban de {workflow}</strong>
+          <PipelinePreview workflow={workflow} />
+        </div>
+      )}
       {createProject && (
         <Field
           label="Prazo de entrega"

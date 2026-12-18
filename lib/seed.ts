@@ -2,6 +2,7 @@ import { addDays, monthDate, today } from './helpers.ts';
 import { materializeRecurringInvoices } from './finance-ledger.ts';
 import { materializeFixedExpenses } from './recurring-expenses.ts';
 import { mergeSalesScripts } from './sales-scripts-catalog.ts';
+import { defaultProducts } from './products.ts';
 import type { AppState, Opportunity, ProjectStage } from './types.ts';
 export function emptyState(): AppState {
   return {
@@ -17,6 +18,7 @@ export function emptyState(): AppState {
     },
     companies: [],
     opportunities: [],
+    products: defaultProducts(),
     sales: [],
     projects: [],
     tasks: [],
@@ -178,6 +180,7 @@ export function normalizeState(raw: AppState): AppState {
                   ? 'Já chamei'
                   : ''),
     })),
+    products: raw.products ?? base.products,
     sales: (raw.sales || []).map((sale) => ({
       ...sale,
       baseValue: sale.baseValue ?? sale.value,

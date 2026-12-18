@@ -22,7 +22,6 @@ import type {
 import type { AppState } from '@/lib/types';
 import { ArchiveRestore, ChevronDown, RotateCcw } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
-import type { PageActions } from './actions';
 import { Btn, CheckField, Field } from './ui';
 import { useWorkspace } from './workspace';
 import './prospecting-controls.css';
@@ -54,13 +53,11 @@ function ControlDialog({
   request,
   onClose,
   onComplete,
-  open,
 }: {
   state: AppState;
   request: ProspectingControlRequest;
   onClose: () => void;
   onComplete: () => void;
-  open: PageActions['open'];
 }) {
   const { run, busy, mutationError } = useWorkspace();
   const [scope, setScope] = useState(request.scope);
@@ -89,12 +86,17 @@ function ControlDialog({
   const changed = signature(current) !== signature(preview);
   const tooMany = preview.opportunityCount > PROSPECTING_CONTROL_LIMIT;
   const locked = busy || pending;
+  const justCard =
+    !reset &&
+    scope === 'selected' &&
+    preview.opportunityCount === 1 &&
+    request.opportunityIds.length === 1;
   const invalid =
     locked ||
     changed ||
     tooMany ||
     !preview.opportunityCount ||
-    confirmation.trim() !== preview.confirmation;
+    (!justCard && confirmation.trim() !== preview.confirmation);
   const refreshPreview = (nextScope: ProspectingControlScope = scope) => {
     setScope(nextScope);
     setPreview(
@@ -126,7 +128,13 @@ function ControlDialog({
         showCloseButton={false}
       >
         <DialogHeader>
-          <DialogTitle>{titles[mode]}</DialogTitle>
+          <DialogTitle>
+            {justCard
+              ? mode === 'remove'
+                ? 'Retirar este card?'
+                : 'Restaurar este card?'
+              : titles[mode]}
+          </DialogTitle>
           <DialogDescription>
             {mode === 'conversations'
               ? 'Desfaça os registros de abordagem deste ciclo e prepare uma nova cadência manual.'
@@ -149,7 +157,9 @@ function ControlDialog({
                 {
                   scope,
                   opportunityIds: preview.opportunityIds,
-                  confirmation: confirmation.trim(),
+                  confirmation: justCard
+                    ? preview.confirmation
+                    : confirmation.trim(),
                   date: today(),
                   ...(reset ? { target: mode } : { operation: mode }),
                 },
@@ -192,49 +202,60 @@ function ControlDialog({
               </label>
             </fieldset>
           )}
-          <div
-            className="prospecting-control-preview"
-            id={previewId}
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            <strong>
-              {preview.opportunityCount}{' '}
-              {preview.opportunityCount === 1
-                ? 'negócio afetado'
-                : 'negócios afetados'}{' '}
-              · {preview.companyCount}{' '}
-              {preview.companyCount === 1
-                ? 'cadastro preservado'
-                : 'cadastros preservados'}
-            </strong>
-            {names.length === 1 && <span>{names[0]}</span>}
-            {mode === 'conversations' ? (
+          {justCard ? (
+            <div className="prospecting-control-preview" id={previewId}>
+              <strong>{company?.name}</strong>
+              <span>{single?.title}</span>
               <p>
-                {preview.interactionCount} interações de contato, resposta ou
-                aquecimento serão marcadas como desfeitas. As tentativas zeram e
-                a conversa volta à etapa Aquecer, sem data agendada. Notas e
-                registros desfeitos continuam no histórico do lead.
+                O cadastro em Leads e o histórico de conversas continuam
+                disponíveis.
               </p>
-            ) : (
+            </div>
+          ) : (
+            <div
+              className="prospecting-control-preview"
+              id={previewId}
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <strong>
+                {preview.opportunityCount}{' '}
+                {preview.opportunityCount === 1
+                  ? 'negócio afetado'
+                  : 'negócios afetados'}{' '}
+                · {preview.companyCount}{' '}
+                {preview.companyCount === 1
+                  ? 'cadastro preservado'
+                  : 'cadastros preservados'}
+              </strong>
+              {names.length === 1 && <span>{names[0]}</span>}
+              {mode === 'conversations' ? (
+                <p>
+                  {preview.interactionCount} interações de contato, resposta ou
+                  aquecimento serão marcadas como desfeitas. As tentativas zeram
+                  e a conversa volta à etapa Aquecer, sem data agendada. Notas e
+                  registros desfeitos continuam no histórico do lead.
+                </p>
+              ) : (
+                <p>
+                  {mode === 'restore'
+                    ? 'A situação anterior de cada negócio será mantida. O consentimento de contato não muda.'
+                    : 'Os negócios sairão da fila, sem excluir oportunidades, cadastros ou interações. A restauração recupera o mesmo negócio com seu histórico.'}
+                </p>
+              )}
+              {!!preview.preservedCount && reset && (
+                <p>
+                  {preview.preservedCount} negócios ficam fora do reinício:
+                  removidos, arquivados, contatos marcados Não contatar,
+                  encerrados ou cadastros com vendas e projetos.
+                </p>
+              )}
               <p>
-                {mode === 'restore'
-                  ? 'A situação anterior de cada negócio será mantida. O consentimento de contato não muda.'
-                  : 'Os negócios sairão da fila, sem excluir oportunidades, cadastros ou interações. A restauração recupera o mesmo negócio com seu histórico.'}
+                Vendas, financeiro, projetos e leads importados do Maps
+                permanecem preservados.
               </p>
-            )}
-            {!!preview.preservedCount && reset && (
-              <p>
-                {preview.preservedCount} negócios ficam fora do reinício:
-                removidos, arquivados, contatos marcados Não contatar,
-                encerrados ou cadastros com vendas e projetos.
-              </p>
-            )}
-            <p>
-              Vendas, financeiro, projetos e leads importados do Maps permanecem
-              preservados.
-            </p>
-          </div>
+            </div>
+          )}
           {names.length > 1 && (
             <details className="prospecting-control-names">
               <summary>Conferir os {names.length} negócios afetados</summary>
@@ -273,21 +294,28 @@ function ControlDialog({
               ou escolha toda a área.
             </output>
           )}
-          <p className="prospecting-control-hint" id={hintId}>
-            Para confirmar {scope === 'area' ? 'toda a área' : 'esta seleção'},
-            digite <strong>{preview.confirmation}</strong>.
-          </p>
-          <Field
-            label="Confirmação da operação"
-            value={confirmation}
-            onChange={setConfirmation}
-            required
-            disabled={locked || changed || tooMany || !preview.opportunityCount}
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={100}
-            aria-describedby={`${hintId} ${previewId}`}
-          />
+          {!justCard && (
+            <>
+              <p className="prospecting-control-hint" id={hintId}>
+                Para confirmar{' '}
+                {scope === 'area' ? 'toda a área' : 'esta seleção'}, digite{' '}
+                <strong>{preview.confirmation}</strong>.
+              </p>
+              <Field
+                label="Confirmação da operação"
+                value={confirmation}
+                onChange={setConfirmation}
+                required
+                disabled={
+                  locked || changed || tooMany || !preview.opportunityCount
+                }
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={100}
+                aria-describedby={`${hintId} ${previewId}`}
+              />
+            </>
+          )}
           {failed && (
             <p role="alert" className="prospecting-control-feedback">
               {mutationError ||
@@ -300,48 +328,18 @@ function ControlDialog({
             </Btn>
             <Btn
               type="submit"
-              kind={mode === 'restore' ? 'primary' : 'danger'}
+              kind={justCard || mode === 'restore' ? 'primary' : 'danger'}
               disabled={invalid}
             >
-              {pending ? 'Salvando...' : titles[mode]}
+              {pending
+                ? 'Salvando...'
+                : justCard
+                  ? mode === 'remove'
+                    ? 'Retirar card'
+                    : 'Restaurar card'
+                  : titles[mode]}
             </Btn>
           </div>
-          {mode === 'remove' && company && (
-            <div className="prospecting-control-lead-delete">
-              <p>
-                Quer retirar também o cadastro global de {company.name}? Excluir
-                cadastro move o lead para a Lixeira de Leads e o retira das
-                listas, inclusive quando importado do Maps. O histórico é
-                preservado e há uma confirmação separada.
-              </p>
-              <Btn
-                type="button"
-                small
-                disabled={
-                  locked ||
-                  state.sales.some(
-                    (sale) =>
-                      sale.companyId === company.id && sale.status === 'active',
-                  )
-                }
-                onClick={() => {
-                  onClose();
-                  open({ kind: 'lead-delete', id: company.id });
-                }}
-              >
-                Excluir cadastro
-              </Btn>
-              {state.sales.some(
-                (sale) =>
-                  sale.companyId === company.id && sale.status === 'active',
-              ) && (
-                <p>
-                  Este cadastro tem vendas ativas; a exclusão do cadastro fica
-                  indisponível.
-                </p>
-              )}
-            </div>
-          )}
         </form>
       </DialogContent>
     </Dialog>
@@ -355,7 +353,6 @@ export function ProspectingControls({
   onSelectionChange,
   request,
   onRequest,
-  open,
 }: {
   state: AppState;
   selectedIds: string[];
@@ -363,7 +360,6 @@ export function ProspectingControls({
   onSelectionChange: (ids: string[]) => void;
   request: ProspectingControlRequest | null;
   onRequest: (request: ProspectingControlRequest | null) => void;
-  open: PageActions['open'];
 }) {
   const { busy } = useWorkspace();
   const [recoveryQuery, setRecoveryQuery] = useState('');
@@ -396,9 +392,24 @@ export function ProspectingControls({
           />
           <span>{selectedIds.length} selecionados</span>
           {!!selectedIds.length && (
-            <Btn small disabled={busy} onClick={() => onSelectionChange([])}>
-              Limpar seleção
-            </Btn>
+            <>
+              <Btn
+                small
+                disabled={busy}
+                onClick={() =>
+                  onRequest({
+                    mode: 'remove',
+                    scope: 'selected',
+                    opportunityIds: [...selectedIds],
+                  })
+                }
+              >
+                Retirar selecionados
+              </Btn>
+              <Btn small disabled={busy} onClick={() => onSelectionChange([])}>
+                Limpar seleção
+              </Btn>
+            </>
           )}
         </div>
         <details className="prospecting-reset-menu">
@@ -507,7 +518,6 @@ export function ProspectingControls({
             onSelectionChange([]);
             onRequest(null);
           }}
-          open={open}
         />
       )}
     </>

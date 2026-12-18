@@ -1,4 +1,5 @@
 'use client';
+import { DEFAULT_WORKFLOW, workflowOf, stageLabel } from '@/lib/products';
 import { Progress } from '@/components/ui/progress';
 import {
   balance,
@@ -285,7 +286,7 @@ export function CompanyDetail({
                   <p className="preserve-text">{x.scope}</p>
                   {p && (
                     <Btn small onClick={() => detail('project', p.id)}>
-                      {p.stage} · Abrir projeto
+                      {stageLabel(p)} · Abrir projeto
                       <ArrowUpRight size={14} />
                     </Btn>
                   )}
@@ -421,10 +422,11 @@ export function ProjectDetail({
         <div>
           <h2>{p.title}</h2>
           <p>{p.service}</p>
+          <small>Produto · {sale.productName || workflowOf(p)}</small>
         </div>
       </div>
       <div className="detail-actions">
-        <Badge tone={stageTone(p.stage)}>{p.stage}</Badge>
+        <Badge tone={stageTone(p.stage)}>{stageLabel(p)}</Badge>
         <Badge tone={p.condition === 'Ativo' ? 'green' : 'amber'}>
           {p.condition}
         </Badge>
@@ -501,6 +503,12 @@ export function ProjectDetail({
           ))}
         </div>
       </section>
+      {Object.entries(p.previousChecklists || {}).map(([name, items])=>items.length ? (
+        <details className="detail-section past-checklist" key={name}>
+          <summary>Histórico de tarefas · {name} ({items.length})</summary>
+          {items.map(task=><p key={task.id}>{task.title} · {task.done ? 'Concluída' : 'Pendente na troca'}</p>)}
+        </details>
+      ):null)}
       <section className="detail-section">
         <h3>Briefing e observações</h3>
         {sale.status === 'active' && <div className="inline-actions"><Btn small onClick={() => open({ kind: 'sale-edit', id: sale.id })}>Editar venda</Btn><Btn small onClick={() => open({ kind: 'recurrence', id: sale.id })}>Editar recorrência</Btn></div>}
@@ -527,13 +535,13 @@ export function ProjectDetail({
               target="_blank"
               rel="noreferrer"
             >
-              Visitar site
+              {workflowOf(p)===DEFAULT_WORKFLOW ? 'Visitar site' : 'Abrir entrega'}
               <ExternalLink size={14} />
             </a>
           )}
         </div>
       </section>
-      <section className="detail-section">
+      {workflowOf(p)===DEFAULT_WORKFLOW && <section className="detail-section">
         <h3>Critérios de entrega</h3>
         {[
           ['briefing', 'Briefing e materiais'],
@@ -548,7 +556,7 @@ export function ProjectDetail({
             </Badge>
           </div>
         ))}
-      </section>
+      </section>}
       <Attachments id={id} />
       <section className="detail-section">
         <h3>Histórico do projeto</h3>

@@ -1,4 +1,6 @@
 'use client';
+import { ProductPicker } from './product-picker';
+import { projectForProduct, DEFAULT_WORKFLOW, workflowOf, stageLabel } from '@/lib/products';
 import {
   addDays,
   balance,
@@ -551,26 +553,44 @@ export function ProjectForm({
   onRecurrence,
   onSaleEdit,
 }: { project: Project; requestedStage?: string; onMove?: () => void; onRecurrence?: () => void; onSaleEdit?: () => void } & End) {
-  const { run, busy } = useWorkspace();
+  const { run, busy, snapshot } = useWorkspace();
+  const state=snapshot!.state;
+  const sale=state.sales.find(s=>s.id===project.saleId)!;
+  const [productId,setProductId]=useState(sale.productId);
+  const changing=productId!==sale.productId;
+  const plan=projectForProduct(project, state.tasks, sale, state.products.find(p=>p.id===productId)).project;
+  const website=workflowOf(plan)===DEFAULT_WORKFLOW;
   const [v, set] = useState({
     ...project,
+    previousChecklists: undefined,
     stage: project.stage,
     condition: project.condition === 'Cancelado' ? 'Ativo' : project.condition,
     reason: '',
   });
+  function chooseProduct(id:string|undefined) {
+    const next=projectForProduct(project, state.tasks, sale, state.products.find(p=>p.id===id)).project;
+    setProductId(id);
+    set({...v,stage:next.stage,approvals:next.approvals,service:v.service===plan.service?next.service:v.service});
+  }
   return (
     <form
       onSubmit={async (e) => {
         e.preventDefault();
-        if (await run('project.save', v, 'Projeto atualizado.')) onClose();
+        const move = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement|null)?.value==='save-move';
+        if (await run('project.save', {...v,productId}, changing ? 'Produto e venda atualizados. Kanban de ' + workflowOf(plan) + '.' : 'Projeto atualizado.')) {
+          if(move && onMove) onMove();
+          else onClose();
+        }
       }}
     >
+      <ProductPicker sale={sale} project={project} productId={productId} onChange={chooseProduct}/>
       <div className="form-grid">
         <Field label="Nome do projeto *" value={v.title} onChange={title => set({ ...v, title })} required />
         <Field label="Serviço do projeto *" value={v.service} onChange={service => set({ ...v, service })} required />
         <div className="form-field">
-          <span>Etapa atual: {project.stage}</span>
+          <span>{changing ? 'Após salvar' : 'Etapa atual'} · {workflowOf(plan)} · {stageLabel(plan)}</span>
           {onMove && (
+            changing ? <Btn type="submit" value="save-move" disabled={busy}>Salvar e mover projeto</Btn> :
             <Btn type="button" onClick={onMove}>
               Mudar etapa e resolver pendências
             </Btn>
@@ -612,7 +632,7 @@ export function ProjectForm({
           onChange={(previewUrl) => set({ ...v, previewUrl })}
         />
         <Field
-          label="URL final"
+          label={website ? "URL final" : "Link da entrega (opcional)"}
           value={v.url}
           onChange={(url) => set({ ...v, url })}
         />
@@ -641,6 +661,7 @@ export function ProjectForm({
           }
         />
       </div>
+      {website && <>
       <h3 className="form-section">Aprovações e critérios de entrega</h3>
       <div className="check-list">
         {[
@@ -664,6 +685,7 @@ export function ProjectForm({
           />
         ))}
       </div>
+      </>}
       <div className="card-action-row">
         {onSaleEdit && <Btn type="button" onClick={onSaleEdit}>Editar venda e recebimentos</Btn>}
         {onRecurrence && <Btn type="button" onClick={onRecurrence}>Editar recorrência</Btn>}

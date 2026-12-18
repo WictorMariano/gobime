@@ -91,7 +91,21 @@ export const FOLLOW_UPS = [
 ] as const;
 export type ConversationStatus = (typeof CONVERSATION_STATUSES)[number];
 export type Stage = (typeof STAGES)[number];
-export type ProjectStage = (typeof PROJECT_STAGES)[number];
+export const PROJECT_STAGE_OPTIONS = [
+  ...PROJECT_STAGES, 'Agendamento', 'Preparação', 'Sessão realizada', 'A iniciar',
+  'Em execução', 'Validação', 'Planejamento', 'Campanha ativa', 'Relatório',
+  'Materiais', 'Edição', 'Aprovação', 'Indicação', 'Aguardando confirmação', 'Apuração',
+] as const;
+export type ProjectStage = (typeof PROJECT_STAGE_OPTIONS)[number];
+export const WORKFLOWS = ['Desenvolvimento','Consultoria','Serviços','Tráfego pago','Edição de vídeo','Comissão'] as const;
+export type Workflow = (typeof WORKFLOWS)[number];
+export interface Product {
+  id: string;
+  name: string;
+  workflow: Workflow;
+  price: number;
+  archived: boolean;
+}
 export interface Company {
   deletedAt?: string;
   id: string;
@@ -128,6 +142,9 @@ export interface Opportunity {
   createdAt: string;
 }
 export interface Sale {
+  productId?: string;
+  productName?: string;
+  workflow?: Workflow;
   recurringEndedAt?: string;
   recurringEndReason?: string;
   initialCoversRecurring?: boolean;
@@ -166,6 +183,8 @@ export interface Meeting {
   createdAt: string;
 }
 export interface Project {
+  previousChecklists?: Partial<Record<Workflow, Task[]>>;
+  workflow?: Workflow;
   id: string;
   saleId: string;
   companyId: string;
@@ -185,6 +204,7 @@ export interface Project {
   deliveredAt: string;
 }
 export interface Task {
+  source?: 'template' | 'manual';
   id: string;
   projectId: string;
   title: string;
@@ -378,6 +398,7 @@ export interface AppState {
   settings: Settings;
   companies: Company[];
   opportunities: Opportunity[];
+  products: Product[];
   sales: Sale[];
   projects: Project[];
   tasks: Task[];

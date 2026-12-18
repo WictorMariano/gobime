@@ -54,7 +54,7 @@ try {
     '/briefing-idvisual', '/briefing-videos', '/idealizador', '/apresentacao',
     '/paraparceiros', '/pacotesparceiros', '/pacotesatomicos',
     '/gemini-pro-18-meses', '/politica-de-privacidade', '/termos-de-uso',
-    '/login', '/crm', '/crm/scripts-venda', '/crm/financeiro', '/crm/vendas', '/crm/captacao', '/crm/captacao-mapa',
+    '/login', '/crm', '/crm/produtos', '/crm/scripts-venda', '/crm/financeiro', '/crm/vendas', '/crm/captacao', '/crm/captacao-mapa',
   ];
   for (const route of publicRoutes) {
     const response = await mf.dispatchFetch('https://gobime.test' + route);

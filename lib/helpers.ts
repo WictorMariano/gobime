@@ -1,9 +1,11 @@
 import type { AppState, Expense, Invoice, Payment, Project } from './types.ts';
-import { PROJECT_STAGES } from './types.ts';
+import { DEFAULT_WORKFLOW, pipelineOf, workflowOf } from './products.ts';
 export function projectMoveBlockers(s: AppState, p: Project, stage: string) {
+  const { stages } = pipelineOf(p);
+  const website = workflowOf(p) === DEFAULT_WORKFLOW;
   const reasons: string[] = [],
-    next = PROJECT_STAGES.indexOf(stage as Project['stage']),
-    prior = PROJECT_STAGES.indexOf(p.stage),
+    next = stages.indexOf(stage as Project['stage']),
+    prior = stages.indexOf(p.stage),
     sale = s.sales.find((x) => x.id === p.saleId);
   if (!sale || sale.status !== 'active')
     return ['A venda deste projeto está cancelada.'];
@@ -17,16 +19,16 @@ export function projectMoveBlockers(s: AppState, p: Project, stage: string) {
   const entry = s.invoices.find((x) => x.saleId === sale.id);
   if (s.settings.requireDeposit && entry && balance(s, entry) > 0)
     reasons.push('A primeira parcela ainda tem saldo aberto.');
-  if (next >= 2 && !p.approvals.includes('briefing'))
+  if (website && next >= 2 && !p.approvals.includes('briefing'))
     reasons.push('Confirme o recebimento do briefing e dos materiais.');
-  if (next >= 3 && !p.approvals.includes('design'))
+  if (website && next >= 3 && !p.approvals.includes('design'))
     reasons.push('Registre a aprovação do design pelo cliente.');
-  if (next >= 5 && !p.approvals.includes('review'))
+  if (website && next >= 5 && !p.approvals.includes('review'))
     reasons.push('Registre o aceite da revisão do cliente.');
-  if (next >= 6) {
-    if (!p.approvals.includes('publish'))
+  if (stage === 'Entregue') {
+    if (website && !p.approvals.includes('publish'))
       reasons.push('Confirme a autorização de publicação.');
-    if (!safeUrl(p.url)) reasons.push('Adicione a URL final do site.');
+    if (website && !safeUrl(p.url)) reasons.push('Adicione a URL final do site.');
     const pending = s.tasks.filter(
       (t) => t.projectId === p.id && t.required && !t.done,
     ).length;

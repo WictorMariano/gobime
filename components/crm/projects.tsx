@@ -7,10 +7,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { WORKFLOWS, type Workflow } from '@/lib/types';
+import { DEFAULT_WORKFLOW, stageLabel, workflowOf } from '@/lib/products';
 import { fmtDate, progress, today } from '@/lib/helpers';
 import { ArrowUpRight, TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PageActions } from './actions';
 import { InternalProjects } from './internal';
 import { ProjectBoard } from './kanban';
@@ -50,7 +52,32 @@ function CommercialProjects({ open, detail }: PageActions) {
   const [q, setQ] = useState(''),
     [condition, setCondition] = useState('Em produção'),
     [view, setView] = useState('kanban');
-  const rows = s.projects.filter(
+  const [workflow, setWorkflow] = useState<Workflow>(
+    () =>
+      WORKFLOWS.find((w) =>
+        s.projects.some(
+          (p) =>
+            workflowOf(p) === w &&
+            p.condition !== 'Cancelado' &&
+            p.stage !== 'Entregue',
+        ),
+      ) ?? DEFAULT_WORKFLOW,
+  );
+  const previousProjects = useRef(s.projects);
+  useEffect(() => {
+    const before = new Map(previousProjects.current.map((p) => [p.id, p]));
+    previousProjects.current = s.projects;
+    const moved = s.projects.find((p) => {
+      const old = before.get(p.id);
+      return old && workflowOf(old) !== workflowOf(p);
+    });
+    if (moved) {
+      setWorkflow(workflowOf(moved));
+      setCondition(moved.stage === 'Entregue' ? 'Entregues' : 'Em produção');
+      setQ('');
+    }
+  }, [s.projects]);
+  const filtered = s.projects.filter(
     (p) =>
       s.sales.some((x) => x.id === p.saleId) &&
       (condition === 'Todos' || condition === 'Em produção'
@@ -59,10 +86,14 @@ function CommercialProjects({ open, detail }: PageActions) {
         : condition === 'Entregues'
           ? p.stage === 'Entregue' && p.condition !== 'Cancelado'
           : p.condition === condition) &&
-      `${p.title} ${p.service} ${p.owner}`
+      `${p.title} ${p.service} ${p.owner} ${workflowOf(p)} ${s.sales.find((x) => x.id === p.saleId)?.productName ?? ''}`
         .toLowerCase()
         .includes(q.toLowerCase()),
   );
+  const rows =
+    view === 'lista'
+      ? filtered
+      : filtered.filter((p) => workflowOf(p) === workflow);
   const late = rows.filter(
     (p) =>
       p.dueDate &&
@@ -75,7 +106,11 @@ function CommercialProjects({ open, detail }: PageActions) {
       <div className="project-toolbar">
         <div>
           <span className="mini-tag">PRODUÇÃO</span>
-          <p>Somente negócios fechados entram neste quadro.</p>
+          <p>
+            {view === 'lista'
+              ? 'Projetos de todas as esteiras.'
+              : 'Escolha a esteira do produto vendido. Para rever entregas, selecione Entregues em Situação.'}
+          </p>
         </div>
         <ViewTabs
           value={view}
@@ -86,6 +121,25 @@ function CommercialProjects({ open, detail }: PageActions) {
           ]}
         />
       </div>
+      {view === 'kanban' && (
+        <div
+          role="group"
+          aria-label="Esteiras de projetos"
+          className="pipeline-switch"
+        >
+          {WORKFLOWS.map((w) => (
+            <button
+              type="button"
+              key={w}
+              aria-pressed={workflow === w}
+              onClick={() => setWorkflow(w)}
+            >
+              {w}
+              <span>{filtered.filter((p) => workflowOf(p) === w).length}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="filter-bar">
         <SearchField
           value={q}
@@ -106,7 +160,10 @@ function CommercialProjects({ open, detail }: PageActions) {
           ]}
         />
         <span className="muted text-sm">{rows.length} projetos</span>
-        <Link className="text-link ml-auto" href="/crm/vendas">
+        <Link className="text-link ml-auto" href="/crm/produtos">
+          Gerenciar produtos
+        </Link>
+        <Link className="text-link" href="/crm/vendas">
           Ver vendas
           <ArrowUpRight size={14} />
         </Link>
@@ -126,7 +183,13 @@ function CommercialProjects({ open, detail }: PageActions) {
       )}
       {view === 'kanban' ? (
         <>
-          <ProjectBoard projects={rows} open={open} detail={detail} />
+          <ProjectBoard
+            key={workflow}
+            workflow={workflow}
+            projects={rows}
+            open={open}
+            detail={detail}
+          />
         </>
       ) : (
         <div className="panel table-panel">
@@ -146,10 +209,14 @@ function CommercialProjects({ open, detail }: PageActions) {
                 <TableRow key={p.id}>
                   <TableCell>
                     <strong>{p.title}</strong>
-                    <small>{p.service}</small>
+                    <small>
+                      {s.sales.find((sale) => sale.id === p.saleId)
+                        ?.productName || workflowOf(p)}{' '}
+                      · {p.service}
+                    </small>
                   </TableCell>
                   <TableCell>
-                    <Badge tone={stageTone(p.stage)}>{p.stage}</Badge>
+                    <Badge tone={stageTone(p.stage)}>{stageLabel(p)}</Badge>
                   </TableCell>
                   <TableCell>{p.owner}</TableCell>
                   <TableCell>{fmtDate(p.dueDate)}</TableCell>
@@ -158,7 +225,13 @@ function CommercialProjects({ open, detail }: PageActions) {
                     <Btn small onClick={() => detail('project', p.id)}>
                       Abrir projeto
                     </Btn>
-                    <Btn small disabled={p.condition === 'Cancelado'} onClick={() => open({ kind: 'project', id: p.id })}>Editar projeto</Btn>
+                    <Btn
+                      small
+                      disabled={p.condition === 'Cancelado'}
+                      onClick={() => open({ kind: 'project', id: p.id })}
+                    >
+                      Editar projeto
+                    </Btn>
                   </TableCell>
                 </TableRow>
               ))}

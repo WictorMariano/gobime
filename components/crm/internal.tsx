@@ -17,7 +17,7 @@ import {
   Settings2,
   Tags,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { INTERNAL_COLORS, internalColumn } from '@/lib/internal';
 import { fmtDate, today } from '@/lib/helpers';
 import type { AppState, PersonalProject } from '@/lib/types';
@@ -267,6 +267,42 @@ export function InternalProjects({ open }: PageActions) {
       activationConstraint: { delay: 180, tolerance: 7 },
     }),
   );
+  const board = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  useEffect(() => {
+    const el = board.current;
+    if (!el || trash) return;
+    const update = () =>
+      setEdges({
+        left: el.scrollLeft > 1,
+        right: el.scrollWidth - el.clientWidth - el.scrollLeft > 1,
+      });
+    update();
+    const observer =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    observer?.observe(el);
+    el.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      observer?.disconnect();
+      el.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [s.internalColumns.length, trash]);
+  const scrollColumns = (direction: number) => {
+    const el = board.current;
+    if (!el) return;
+    const column = el.querySelector<HTMLElement>('.internal-column');
+    const width =
+      (column?.getBoundingClientRect().width || 290) +
+      (parseFloat(getComputedStyle(el).columnGap) || 0);
+    el.scrollBy({
+      left: direction * width,
+      behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        ? 'instant'
+        : 'smooth',
+    });
+  };
   const cards = s.personalProjects.filter(
     (c) =>
       !!c.deletedAt === trash &&
@@ -318,6 +354,33 @@ export function InternalProjects({ open }: PageActions) {
           {trash ? 'Voltar ao quadro' : 'Lixeira'}
         </Btn>
       </div>
+      {!trash && (
+        <div
+          className="internal-nav"
+          role="group"
+          aria-label="Navegação do Kanban interno"
+        >
+          <span>{s.internalColumns.length} colunas</span>
+          <Btn
+            small
+            aria-label="Ver colunas à esquerda"
+            aria-controls="internal-kanban"
+            disabled={!edges.left}
+            onClick={() => scrollColumns(-1)}
+          >
+            <ArrowLeft size={17} />
+          </Btn>
+          <Btn
+            small
+            aria-label="Ver colunas à direita"
+            aria-controls="internal-kanban"
+            disabled={!edges.right}
+            onClick={() => scrollColumns(1)}
+          >
+            <ArrowRight size={17} />
+          </Btn>
+        </div>
+      )}
       {trash ? (
         <div className="internal-trash">
           {cards.map((card) => (
@@ -345,6 +408,9 @@ export function InternalProjects({ open }: PageActions) {
           }}
         >
           <div
+            id="internal-kanban"
+            ref={board}
+            tabIndex={0}
             className="internal-board"
             aria-label="Kanban de projetos internos"
           >

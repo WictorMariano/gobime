@@ -44,6 +44,7 @@ import {
   CalendarDays,
   Calculator,
   FolderKanban,
+  Package,
   GalleryHorizontalEnd,
   ChevronDown,
   ChevronRight,
@@ -76,6 +77,8 @@ import { Finance } from './crm/finance';
 import * as Forms from './crm/forms';
 import { ProjectMoveForm } from './crm/kanban';
 import { AuthForm, Settings, Structure, Templates } from './crm/organization';
+import { stageLabel } from '@/lib/products';
+import { Products } from './crm/products';
 import { Projects } from './crm/projects';
 import {
   InternalProjects,
@@ -108,6 +111,7 @@ const navigation = [
   ...mapsNavigation,
   ['leads', 'Leads', UserRoundSearch],
   ['clientes', 'Clientes', Users],
+  ['produtos', 'Produtos', Package],
   ['vendas', 'Vendas', BriefcaseBusiness],
   ['scripts-venda', 'Scripts de venda', MessageCircle],
   ['projetos', 'Projetos', Columns3],
@@ -154,6 +158,7 @@ const descriptions: Record<string, [string, string]> = {
     'Clientes da Gobime',
     'Quem já confiou no seu trabalho, com toda a história em um só lugar.',
   ],
+  produtos: ['Produtos', 'Cadastre o que você vende e escolha as etapas de entrega de cada produto ou serviço.'],
   vendas: [
     'Negócios que viraram realidade',
     'Contratos, valores e entregas conectados ao seu próximo crescimento.',
@@ -668,6 +673,7 @@ export default function Gobime({ section }: { section: string }) {
             </div>
             <div className="title-actions">
               {![
+                'produtos',
                 'projetos',
                 'projetos-pessoais',
                 'configuracoes',
@@ -753,6 +759,7 @@ export default function Gobime({ section }: { section: string }) {
                   {...actions}
                 />
               )}{' '}
+              {section === 'produtos' && <Products />}
               {section === 'vendas' && <Sales {...actions} />}{' '}
               {section === 'scripts-venda' && <SalesScripts {...actions} />}{' '}
               {section === 'projetos' && <Projects {...actions} />}{' '}
@@ -1003,7 +1010,7 @@ export default function Gobime({ section }: { section: string }) {
                 >
                   <Columns3 size={16} />
                   {p.title}
-                  <small className="ml-auto muted">{p.stage}</small>
+                  <small className="ml-auto muted">{stageLabel(p)}</small>
                 </CommandItem>
               ))}
             </CommandGroup>
